@@ -1,1751 +1,417 @@
 [
-  {
-    "countries": [
-      {
-        "name": "United States",
-        "cities": [
-          "Baker Island",
-          "Howland Island"
-        ]
-      }
-    ],
-    "offset": -12
-  },
-  {
-    "countries": [
-      {
-        "name": "American Samoa",
-        "cities": [
-          "Pago Pago"
-        ]
-      },
-      {
-        "name": "Niue",
-        "cities": [
-          "Alofi"
-        ]
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Midway Atoll"
-        ]
-      }
-    ],
-    "offset": -11
-  },
-  {
-    "countries": [
-      {
-        "name": "Cook Islands",
-        "cities": [
-          "Avarua",
-          "Rarotonga"
-        ]
-      },
-      {
-        "name": "French Polynesia",
-        "cities": [
-          "Papeete"
-        ]
-      },
-      {
-        "name": "Leeward Islands",
-        "cities": [
-          "Bora Bora",
-          "Huahine",
-          "Raiatea",
-          "Tahaa"
-        ]
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Adak",
-          "Hawaii",
-          "Johnston Atoll"
-        ]
-      },
-      {
-        "name": "Windward Islands",
-        "cities": [
-          "Maiao",
-          "Mehetia",
-          "Moorea",
-          "Tahiti",
-          "Tetiaroa"
-        ]
-      }
-    ],
-    "offset": -10
-  },
-  {
-    "countries": [
-      {
-        "name": "Marquesas Islands",
-        "cities": [
-          "Fatu Hiva",
-          "Hiva Oa",
-          "Nuku Hiva",
-          "Tahuata",
-          "Ua Huka",
-          "Ua Pou"
-        ]
-      }
-    ],
-    "offset": -9.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Gambier Islands",
-        "cities": [
-          "Akamaru",
-          "Aukena",
-          "Mangareva",
-          "Taravai"
-        ]
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Alaska"
-        ]
-      }
-    ],
-    "offset": -9
-  },
-  {
-    "countries": [
-      {
-        "name": "Canada",
-        "cities": [
-          "Surrey",
-          "Vancouver"
-        ]
-      },
-      {
-        "name": "Mexico",
-        "cities": [
-          "Mexicali",
-          "Tijuana"
-        ]
-      },
-      {
-        "name": "Pitcairn Islands",
-        "cities": [
-          "Adamstown"
-        ]
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "California",
-          "Las Vegas",
-          "Portland",
-          "Seattle"
-        ]
-      }
-    ],
-    "offset": -8
-  },
-  {
-    "countries": [
-      {
-        "name": "Canada",
-        "cities": [
-          "Alberta",
-          "Inuvik",
-          "Northwest Territories",
-          "Yukon"
-        ]
-      },
-      {
-        "name": "Mexico",
-        "cities": [
-          "Ciudad Juárez",
-          "Hermosillo"
-        ]
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Arizona",
-          "Boise",
-          "Colorado",
-          "Montana",
-          "New Mexico",
-          "Utah",
-          "Wyoming"
-        ]
-      }
-    ],
-    "offset": -7
-  },
-  {
-    "countries": [
-      {
-        "name": "Belize",
-        "cities": []
-      },
-      {
-        "name": "Canada",
-        "cities": [
-          "Winnipeg"
-        ]
-      },
-      {
-        "name": "Costa Rica",
-        "cities": []
-      },
-      {
-        "name": "Ecuador",
-        "cities": [
-          "Puerto Ayora"
-        ]
-      },
-      {
-        "name": "El Salvador",
-        "cities": []
-      },
-      {
-        "name": "Guatemala",
-        "cities": []
-      },
-      {
-        "name": "Honduras",
-        "cities": []
-      },
-      {
-        "name": "Mexico",
-        "cities": [
-          "Mexico City"
-        ]
-      },
-      {
-        "name": "Nicaragua",
-        "cities": []
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Arkansas",
-          "Fargo",
-          "Houston",
-          "Huntsville",
-          "Illinois",
-          "Iowa",
-          "Louisiana",
-          "Minnesota",
-          "Mississippi",
-          "Missouri",
-          "Nashville",
-          "Oklahoma",
-          "Omaha",
-          "Sioux Falls",
-          "Wichita",
-          "Wisconsin"
-        ]
-      }
-    ],
-    "offset": -6
-  },
-  {
-    "countries": [
-      {
-        "name": "Bahamas",
-        "cities": []
-      },
-      {
-        "name": "Brazil",
-        "cities": [
-          "Rio Branco"
-        ]
-      },
-      {
-        "name": "Canada",
-        "cities": [
-          "Montreal",
-          "Toronto"
-        ]
-      },
-      {
-        "name": "Cayman Islands",
-        "cities": []
-      },
-      {
-        "name": "Chile",
-        "cities": [
-          "Easter Island"
-        ]
-      },
-      {
-        "name": "Colombia",
-        "cities": []
-      },
-      {
-        "name": "Cuba",
-        "cities": []
-      },
-      {
-        "name": "Ecuador",
-        "cities": [
-          "Guayaquil"
-        ]
-      },
-      {
-        "name": "Haiti",
-        "cities": []
-      },
-      {
-        "name": "Jamaica",
-        "cities": []
-      },
-      {
-        "name": "Mexico",
-        "cities": [
-          "Cancún"
-        ]
-      },
-      {
-        "name": "Panama",
-        "cities": []
-      },
-      {
-        "name": "Peru",
-        "cities": []
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Atlanta",
-          "Baltimore",
-          "Detroit",
-          "Indianapolis",
-          "Louisville",
-          "Massachusetts",
-          "Miami",
-          "New York",
-          "Ohio",
-          "South Carolina",
-          "Virginia",
-          "Washington"
-        ]
-      }
-    ],
-    "offset": -5
-  },
-  {
-    "countries": [
-      {
-        "name": "Anguilla",
-        "cities": []
-      },
-      {
-        "name": "Antigua and Barbuda",
-        "cities": []
-      },
-      {
-        "name": "Aruba",
-        "cities": []
-      },
-      {
-        "name": "Barbados",
-        "cities": []
-      },
-      {
-        "name": "Bermuda",
-        "cities": []
-      },
-      {
-        "name": "Bolivia",
-        "cities": []
-      },
-      {
-        "name": "Brazil",
-        "cities": [
-          "Manaus"
-        ]
-      },
-      {
-        "name": "British Virgin Islands",
-        "cities": []
-      },
-      {
-        "name": "Canada",
-        "cities": [
-          "Halifax"
-        ]
-      },
-      {
-        "name": "Caribbean Netherlands",
-        "cities": []
-      },
-      {
-        "name": "Curacao",
-        "cities": []
-      },
-      {
-        "name": "Dominica",
-        "cities": []
-      },
-      {
-        "name": "Dominican Republic",
-        "cities": []
-      },
-      {
-        "name": "Greenland",
-        "cities": [
-          "Qaanaaq"
-        ]
-      },
-      {
-        "name": "Grenada",
-        "cities": []
-      },
-      {
-        "name": "Guadeloupe",
-        "cities": []
-      },
-      {
-        "name": "Guyana",
-        "cities": []
-      },
-      {
-        "name": "Martinique",
-        "cities": []
-      },
-      {
-        "name": "Puerto Rico",
-        "cities": []
-      },
-      {
-        "name": "Saint Lucia",
-        "cities": []
-      },
-      {
-        "name": "Trinidad and Tobago",
-        "cities": []
-      },
-      {
-        "name": "U.S. Virgin Islands",
-        "cities": []
-      },
-      {
-        "name": "Venezuela",
-        "cities": []
-      }
-    ],
-    "offset": -4
-  },
-  {
-    "countries": [
-      {
-        "name": "Canada",
-        "cities": [
-          "Grand Falls-Windsor",
-          "Mary's Harbour",
-          "Paradise (Newfoundland and Labrador)",
-          "St. John's",
-          "Stephenville"
-        ]
-      }
-    ],
-    "offset": -3.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Argentina",
-        "cities": [
-          "Buenos Aires"
-        ]
-      },
-      {
-        "name": "Brazil",
-        "cities": [
-          "Rio de Janeiro",
-          "Salvador",
-          "São Paulo"
-        ]
-      },
-      {
-        "name": "Chile",
-        "cities": [
-          "Santiago"
-        ]
-      },
-      {
-        "name": "Falkland Islands",
-        "cities": [
-          "Stanley"
-        ]
-      },
-      {
-        "name": "French Guiana",
-        "cities": [
-          "Cayenne"
-        ]
-      },
-      {
-        "name": "Paraguay",
-        "cities": [
-          "Asuncion"
-        ]
-      },
-      {
-        "name": "Saint Pierre and Miquelon",
-        "cities": []
-      },
-      {
-        "name": "Suriname",
-        "cities": [
-          "Paramaribo"
-        ]
-      },
-      {
-        "name": "Uruguay",
-        "cities": [
-          "Montevideo"
-        ]
-      }
-    ],
-    "offset": -3
-  },
-  {
-    "countries": [
-      {
-        "name": "Brazil",
-        "cities": [
-          "Fernando de Noronha, Pernambuco"
-        ]
-      },
-      {
-        "name": "Greenland",
-        "cities": [
-          "Ittoqqortoormiit",
-          "Kangerlussuaq",
-          "Nuuk"
-        ]
-      },
-      {
-        "name": "South Georgia and the South Sandwich Islands",
-        "cities": [
-          "King Edward Point"
-        ]
-      }
-    ],
-    "offset": -2
-  },
-  {
-    "countries": [
-      {
-        "name": "Azores",
-        "cities": [
-          "Ponta Delgada"
-        ]
-      },
-      {
-        "name": "Cabo Verde",
-        "cities": [
-          "Praia"
-        ]
-      },
-      {
-        "name": "Portugal",
-        "cities": [
-          "Azores"
-        ]
-      }
-    ],
-    "offset": -1
-  },
-  {
-    "countries": [
-      {
-        "name": "Burkina Faso",
-        "cities": []
-      },
-      {
-        "name": "Canary Islands",
-        "cities": []
-      },
-      {
-        "name": "Cote d'Ivoire",
-        "cities": []
-      },
-      {
-        "name": "Faroe Islands",
-        "cities": []
-      },
-      {
-        "name": "Gambia",
-        "cities": []
-      },
-      {
-        "name": "Ghana",
-        "cities": []
-      },
-      {
-        "name": "Greenland",
-        "cities": [
-          "Danmarkshavn"
-        ]
-      },
-      {
-        "name": "Guinea",
-        "cities": []
-      },
-      {
-        "name": "Guinea-Bissau",
-        "cities": []
-      },
-      {
-        "name": "Iceland",
-        "cities": []
-      },
-      {
-        "name": "Ireland",
-        "cities": []
-      },
-      {
-        "name": "Isle of Man",
-        "cities": []
-      },
-      {
-        "name": "Jersey",
-        "cities": []
-      },
-      {
-        "name": "Liberia",
-        "cities": []
-      },
-      {
-        "name": "Mali",
-        "cities": []
-      },
-      {
-        "name": "Mauritania",
-        "cities": []
-      },
-      {
-        "name": "Portugal",
-        "cities": [
-          "Lisbon"
-        ]
-      },
-      {
-        "name": "Saint Helena",
-        "cities": []
-      },
-      {
-        "name": "Sao Tome and Principe",
-        "cities": []
-      },
-      {
-        "name": "Senegal",
-        "cities": []
-      },
-      {
-        "name": "Sierra Leone",
-        "cities": []
-      },
-      {
-        "name": "Togo",
-        "cities": []
-      },
-      {
-        "name": "United Kingdom",
-        "cities": [
-          "London"
-        ]
-      }
-    ],
-    "offset": 0
-  },
-  {
-    "countries": [
-      {
-        "name": "Albania",
-        "cities": []
-      },
-      {
-        "name": "Algeria",
-        "cities": []
-      },
-      {
-        "name": "Andorra",
-        "cities": []
-      },
-      {
-        "name": "Angola",
-        "cities": []
-      },
-      {
-        "name": "Austria",
-        "cities": []
-      },
-      {
-        "name": "Belgium",
-        "cities": []
-      },
-      {
-        "name": "Benin",
-        "cities": []
-      },
-      {
-        "name": "Bosnia-Herzegovina",
-        "cities": []
-      },
-      {
-        "name": "CAR",
-        "cities": []
-      },
-      {
-        "name": "Cameroon",
-        "cities": []
-      },
-      {
-        "name": "Chad",
-        "cities": []
-      },
-      {
-        "name": "Congo-Brazzaville",
-        "cities": []
-      },
-      {
-        "name": "Croatia",
-        "cities": []
-      },
-      {
-        "name": "Czechia",
-        "cities": []
-      },
-      {
-        "name": "DRC",
-        "cities": [
-          "Kinshasa"
-        ]
-      },
-      {
-        "name": "Denmark",
-        "cities": []
-      },
-      {
-        "name": "Equatorial Guinea",
-        "cities": []
-      },
-      {
-        "name": "France",
-        "cities": []
-      },
-      {
-        "name": "Gabon",
-        "cities": []
-      },
-      {
-        "name": "Germany",
-        "cities": []
-      },
-      {
-        "name": "Gibraltar",
-        "cities": []
-      },
-      {
-        "name": "Hungary",
-        "cities": []
-      },
-      {
-        "name": "Italy",
-        "cities": []
-      },
-      {
-        "name": "Liechtenstein",
-        "cities": []
-      },
-      {
-        "name": "Luxembourg",
-        "cities": []
-      },
-      {
-        "name": "Malta",
-        "cities": []
-      },
-      {
-        "name": "Monaco",
-        "cities": []
-      },
-      {
-        "name": "Montenegro",
-        "cities": []
-      },
-      {
-        "name": "Morocco",
-        "cities": []
-      },
-      {
-        "name": "Netherlands",
-        "cities": []
-      },
-      {
-        "name": "Niger",
-        "cities": []
-      },
-      {
-        "name": "Nigeria",
-        "cities": []
-      },
-      {
-        "name": "North Macedonia",
-        "cities": []
-      },
-      {
-        "name": "Norway",
-        "cities": []
-      },
-      {
-        "name": "Poland",
-        "cities": []
-      },
-      {
-        "name": "San Marino",
-        "cities": []
-      },
-      {
-        "name": "Serbia",
-        "cities": []
-      },
-      {
-        "name": "Slovakia",
-        "cities": []
-      },
-      {
-        "name": "Slovenia",
-        "cities": []
-      },
-      {
-        "name": "Spain",
-        "cities": []
-      },
-      {
-        "name": "Sweden",
-        "cities": []
-      },
-      {
-        "name": "Switzerland",
-        "cities": []
-      },
-      {
-        "name": "Tunisia",
-        "cities": []
-      },
-      {
-        "name": "Vatican",
-        "cities": []
-      },
-      {
-        "name": "Western Sahara",
-        "cities": []
-      }
-    ],
-    "offset": 1
-  },
-  {
-    "countries": [
-      {
-        "name": "Botswana",
-        "cities": []
-      },
-      {
-        "name": "Bulgaria",
-        "cities": []
-      },
-      {
-        "name": "Burundi",
-        "cities": []
-      },
-      {
-        "name": "Cyprus",
-        "cities": []
-      },
-      {
-        "name": "DRC",
-        "cities": []
-      },
-      {
-        "name": "Egypt",
-        "cities": []
-      },
-      {
-        "name": "Estonia",
-        "cities": []
-      },
-      {
-        "name": "Eswatini",
-        "cities": []
-      },
-      {
-        "name": "Finland",
-        "cities": []
-      },
-      {
-        "name": "Greece",
-        "cities": []
-      },
-      {
-        "name": "Israel",
-        "cities": []
-      },
-      {
-        "name": "Latvia",
-        "cities": []
-      },
-      {
-        "name": "Lebanon",
-        "cities": []
-      },
-      {
-        "name": "Lesotho",
-        "cities": []
-      },
-      {
-        "name": "Libya",
-        "cities": []
-      },
-      {
-        "name": "Lithuania",
-        "cities": []
-      },
-      {
-        "name": "Malawi",
-        "cities": []
-      },
-      {
-        "name": "Moldova",
-        "cities": []
-      },
-      {
-        "name": "Mozambique",
-        "cities": []
-      },
-      {
-        "name": "Namibia",
-        "cities": []
-      },
-      {
-        "name": "Palestinian Territories",
-        "cities": []
-      },
-      {
-        "name": "Romania",
-        "cities": []
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Kaliningrad"
-        ]
-      },
-      {
-        "name": "Rwanda",
-        "cities": []
-      },
-      {
-        "name": "South Africa",
-        "cities": [
-          "Cape Town"
-        ]
-      },
-      {
-        "name": "South Sudan",
-        "cities": []
-      },
-      {
-        "name": "Sudan",
-        "cities": []
-      },
-      {
-        "name": "Swaziland",
-        "cities": []
-      },
-      {
-        "name": "Ukraine",
-        "cities": []
-      },
-      {
-        "name": "Zambia",
-        "cities": []
-      },
-      {
-        "name": "Zimbabwe",
-        "cities": []
-      }
-    ],
-    "offset": 2
-  },
-  {
-    "countries": [
-      {
-        "name": "Bahrain",
-        "cities": []
-      },
-      {
-        "name": "Belarus",
-        "cities": []
-      },
-      {
-        "name": "Comoros",
-        "cities": []
-      },
-      {
-        "name": "Djibouti",
-        "cities": []
-      },
-      {
-        "name": "Eritrea",
-        "cities": []
-      },
-      {
-        "name": "Ethiopia",
-        "cities": []
-      },
-      {
-        "name": "Iraq",
-        "cities": []
-      },
-      {
-        "name": "Jordan",
-        "cities": []
-      },
-      {
-        "name": "Kenya",
-        "cities": []
-      },
-      {
-        "name": "Kuwait",
-        "cities": []
-      },
-      {
-        "name": "Madagascar",
-        "cities": []
-      },
-      {
-        "name": "Mayotte",
-        "cities": []
-      },
-      {
-        "name": "Qatar",
-        "cities": []
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Moscow",
-          "Saint Petersburg"
-        ]
-      },
-      {
-        "name": "Saudi Arabia",
-        "cities": []
-      },
-      {
-        "name": "Somalia",
-        "cities": []
-      },
-      {
-        "name": "Syria",
-        "cities": []
-      },
-      {
-        "name": "Tanzania",
-        "cities": []
-      },
-      {
-        "name": "Turkey",
-        "cities": []
-      },
-      {
-        "name": "Uganda",
-        "cities": []
-      },
-      {
-        "name": "Yemen",
-        "cities": []
-      }
-    ],
-    "offset": 3
-  },
-  {
-    "countries": [
-      {
-        "name": "Iran",
-        "cities": [
-          "Isfahan",
-          "Karaj",
-          "Mashhad",
-          "Shiraz",
-          "Tabriz",
-          "Tehran"
-        ]
-      }
-    ],
-    "offset": 3.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Armenia",
-        "cities": [
-          "Yerevan"
-        ]
-      },
-      {
-        "name": "Azerbaijan",
-        "cities": [
-          "Ganja"
-        ]
-      },
-      {
-        "name": "Georgia",
-        "cities": [
-          "Tbilisi"
-        ]
-      },
-      {
-        "name": "Mauritius",
-        "cities": [
-          "Port Louis"
-        ]
-      },
-      {
-        "name": "Oman",
-        "cities": [
-          "Muscat"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Izhevsk",
-          "Samara",
-          "Tolyatti"
-        ]
-      },
-      {
-        "name": "Réunion",
-        "cities": [
-          "Saint-Denis"
-        ]
-      },
-      {
-        "name": "Seychelles",
-        "cities": [
-          "Victoria"
-        ]
-      },
-      {
-        "name": "United Arab Emirates",
-        "cities": [
-          "Dubai"
-        ]
-      }
-    ],
-    "offset": 4
-  },
-  {
-    "countries": [
-      {
-        "name": "Afghanistan",
-        "cities": [
-          "Kabul",
-          "Kandahar",
-          "Mazari Sharif"
-        ]
-      }
-    ],
-    "offset": 4.5
-  },
-  {
-    "countries": [
-      {
-        "name": "France",
-        "cities": [
-          "Amsterdam Island",
-          "Port-aux-Français"
-        ]
-      },
-      {
-        "name": "Kazakhstan",
-        "cities": [
-          "Aqtöbe",
-          "Astana",
-          "Oral"
-        ]
-      },
-      {
-        "name": "Maldives",
-        "cities": [
-          "Malé"
-        ]
-      },
-      {
-        "name": "Pakistan",
-        "cities": [
-          "Islamabad",
-          "Karachi"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Chelyabinsk",
-          "Yekaterinburg"
-        ]
-      },
-      {
-        "name": "Tajikistan",
-        "cities": [
-          "Dushanbe"
-        ]
-      },
-      {
-        "name": "Turkmenistan",
-        "cities": [
-          "Ashgabat"
-        ]
-      },
-      {
-        "name": "Uzbekistan",
-        "cities": [
-          "Tashkent"
-        ]
-      }
-    ],
-    "offset": 5
-  },
-  {
-    "countries": [
-      {
-        "name": "India",
-        "cities": [
-          "Bangalore",
-          "Delhi",
-          "Lucknow",
-          "Mumbai"
-        ]
-      },
-      {
-        "name": "Sri Lanka",
-        "cities": [
-          "Sri Jayawardenepura Kotte"
-        ]
-      }
-    ],
-    "offset": 5.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Nepal",
-        "cities": [
-          "Biratnagar",
-          "Kathmandu",
-          "Pokhara"
-        ]
-      }
-    ],
-    "offset": 5.75
-  },
-  {
-    "countries": [
-      {
-        "name": "Bangladesh",
-        "cities": [
-          "Dhaka"
-        ]
-      },
-      {
-        "name": "Bhutan",
-        "cities": [
-          "Thimphu"
-        ]
-      },
-      {
-        "name": "British Indian Ocean Territory",
-        "cities": [
-          "Diego Garcia"
-        ]
-      },
-      {
-        "name": "Kyrgyzstan",
-        "cities": [
-          "Bishkek"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Omsk"
-        ]
-      }
-    ],
-    "offset": 6
-  },
-  {
-    "countries": [
-      {
-        "name": "Cocos (Keeling) Islands",
-        "cities": [
-          "Home Island",
-          "West Island"
-        ]
-      },
-      {
-        "name": "Myanmar",
-        "cities": [
-          "Naypyidaw",
-          "Yangon"
-        ]
-      }
-    ],
-    "offset": 6.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Cambodia",
-        "cities": [
-          "Phnom Penh"
-        ]
-      },
-      {
-        "name": "Christmas Island",
-        "cities": []
-      },
-      {
-        "name": "Indonesia",
-        "cities": [
-          "Jakarta"
-        ]
-      },
-      {
-        "name": "Laos",
-        "cities": [
-          "Vientiane"
-        ]
-      },
-      {
-        "name": "Mongolia",
-        "cities": [
-          "Hovd"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Krasnoyarsk",
-          "Norilsk",
-          "Novosibirsk"
-        ]
-      },
-      {
-        "name": "Thailand",
-        "cities": [
-          "Bangkok"
-        ]
-      },
-      {
-        "name": "Vietnam",
-        "cities": [
-          "Hanoi"
-        ]
-      }
-    ],
-    "offset": 7
-  },
-  {
-    "countries": [
-      {
-        "name": "Australia",
-        "cities": [
-          "Mandurah",
-          "Perth",
-          "Western Australia"
-        ]
-      },
-      {
-        "name": "Brunei",
-        "cities": [
-          "Bandar Seri Begawan"
-        ]
-      },
-      {
-        "name": "China",
-        "cities": [
-          "Beijing",
-          "Shanghai",
-          "Shenzhen",
-          "Wuhan"
-        ]
-      },
-      {
-        "name": "Hong Kong",
-        "cities": []
-      },
-      {
-        "name": "Indonesia",
-        "cities": [
-          "Makassar"
-        ]
-      },
-      {
-        "name": "Macau",
-        "cities": []
-      },
-      {
-        "name": "Malaysia",
-        "cities": [
-          "Kuala Lumpur"
-        ]
-      },
-      {
-        "name": "Mongolia",
-        "cities": [
-          "Ulaanbaatar"
-        ]
-      },
-      {
-        "name": "Philippines",
-        "cities": [
-          "Manila"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Irkutsk"
-        ]
-      },
-      {
-        "name": "Singapore",
-        "cities": []
-      },
-      {
-        "name": "Taiwan",
-        "cities": [
-          "Taipei"
-        ]
-      }
-    ],
-    "offset": 8
-  },
-  {
-    "countries": [
-      {
-        "name": "Australia",
-        "cities": [
-          "Cocklebiddy",
-          "Eucla",
-          "Madura",
-          "Mundrabilla"
-        ]
-      }
-    ],
-    "offset": 8.75
-  },
-  {
-    "countries": [
-      {
-        "name": "East Timor",
-        "cities": [
-          "Dili"
-        ]
-      },
-      {
-        "name": "Indonesia",
-        "cities": [
-          "Jayapura",
-          "Manokwari"
-        ]
-      },
-      {
-        "name": "Japan",
-        "cities": [
-          "Tokyo"
-        ]
-      },
-      {
-        "name": "North Korea",
-        "cities": [
-          "Pyongyang"
-        ]
-      },
-      {
-        "name": "Palau",
-        "cities": [
-          "Ngerulmud"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Yakutsk"
-        ]
-      },
-      {
-        "name": "South Korea",
-        "cities": [
-          "Seoul"
-        ]
-      },
-      {
-        "name": "Timor-Leste",
-        "cities": [
-          "Dili"
-        ]
-      }
-    ],
-    "offset": 9
-  },
-  {
-    "countries": [
-      {
-        "name": "Australia",
-        "cities": [
-          "Alice Springs",
-          "Darwin",
-          "Northern Territory"
-        ]
-      }
-    ],
-    "offset": 9.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Australia",
-        "cities": [
-          "Brisbane",
-          "Gold Coast",
-          "Queensland"
-        ]
-      },
-      {
-        "name": "Guam",
-        "cities": [
-          "Hagåtña"
-        ]
-      },
-      {
-        "name": "Micronesia",
-        "cities": [
-          "Moen"
-        ]
-      },
-      {
-        "name": "Northern Mariana Islands",
-        "cities": []
-      },
-      {
-        "name": "Papua New Guinea",
-        "cities": [
-          "Port Moresby"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Khabarovsk",
-          "Verkhoyansk",
-          "Vladivostok"
-        ]
-      }
-    ],
-    "offset": 10
-  },
-  {
-    "countries": [
-      {
-        "name": "Australia",
-        "cities": [
-          "Adelaide",
-          "Aṉangu Pitjantjatjara Yankunytjatjara",
-          "Broken Hill",
-          "South Australia"
-        ]
-      }
-    ],
-    "offset": 10.5
-  },
-  {
-    "countries": [
-      {
-        "name": "Australia",
-        "cities": [
-          "Canberra",
-          "Lord Howe Island",
-          "Macquarie Island",
-          "Melbourne",
-          "Sydney",
-          "Tasmania"
-        ]
-      },
-      {
-        "name": "Micronesia",
-        "cities": [
-          "Palikir"
-        ]
-      },
-      {
-        "name": "New Caledonia",
-        "cities": [
-          "Noumea"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Magadan",
-          "Srednekolymsk",
-          "Yuzhno-Sakhalinsk"
-        ]
-      },
-      {
-        "name": "Solomon Islands",
-        "cities": [
-          "Honiara"
-        ]
-      },
-      {
-        "name": "Vanuatu",
-        "cities": [
-          "Port Vila"
-        ]
-      }
-    ],
-    "offset": 11
-  },
-  {
-    "countries": [
-      {
-        "name": "Fiji",
-        "cities": [
-          "Suva"
-        ]
-      },
-      {
-        "name": "France",
-        "cities": [
-          "Wallis and Futuna"
-        ]
-      },
-      {
-        "name": "Kiribati",
-        "cities": [
-          "Gilbert Islands",
-          "Tarawa"
-        ]
-      },
-      {
-        "name": "Marshall Islands",
-        "cities": [
-          "Majuro"
-        ]
-      },
-      {
-        "name": "Nauru",
-        "cities": [
-          "Yaren"
-        ]
-      },
-      {
-        "name": "Norfolk Island",
-        "cities": [
-          "Kingston"
-        ]
-      },
-      {
-        "name": "Russia",
-        "cities": [
-          "Anadyr",
-          "Petropavlovsk-Kamchatsky",
-          "Pevek"
-        ]
-      },
-      {
-        "name": "Tuvalu",
-        "cities": [
-          "Funafuti"
-        ]
-      },
-      {
-        "name": "United States",
-        "cities": [
-          "Wake Island"
-        ]
-      }
-    ],
-    "offset": 12
-  },
-  {
-    "countries": [
-      {
-        "name": "Kiribati",
-        "cities": [
-          "Kanton",
-          "Phoenix Islands"
-        ]
-      },
-      {
-        "name": "New Zealand",
-        "cities": [
-          "Auckland",
-          "Wellington"
-        ]
-      },
-      {
-        "name": "Samoa",
-        "cities": [
-          "Apia"
-        ]
-      },
-      {
-        "name": "Tokelau",
-        "cities": [
-          "Atafu",
-          "Fakaofo"
-        ]
-      },
-      {
-        "name": "Tonga",
-        "cities": [
-          "Nuku'alofa"
-        ]
-      }
-    ],
-    "offset": 13
-  },
-  {
-    "countries": [
-      {
-        "name": "New Zealand",
-        "cities": [
-          "Chatham Islands"
-        ]
-      }
-    ],
-    "offset": 13.75
-  },
-  {
-    "countries": [
-      {
-        "name": "Kiribati",
-        "cities": [
-          "Kiritimati",
-          "Line Islands"
-        ]
-      }
-    ],
-    "offset": 14
-  }
+  {"country": "Afghanistan", "city": "Kabul", "tz": "Asia/Kabul"},
+  {"country": "Afghanistan", "city": "Kandahar", "tz": "Asia/Kabul"},
+  {"country": "Afghanistan", "city": "Mazari Sharif", "tz": "Asia/Kabul"},
+  {"country": "Albania", "tz": "Europe/Tirane"},
+  {"country": "Algeria", "tz": "Africa/Algiers"},
+  {"country": "American Samoa", "city": "Pago Pago", "tz": "Pacific/Pago_Pago"},
+  {"country": "Andorra", "tz": "Europe/Andorra"},
+  {"country": "Angola", "tz": "Africa/Luanda"},
+  {"country": "Anguilla", "tz": "America/Anguilla"},
+  {"country": "Antigua and Barbuda", "tz": "America/Antigua"},
+  {"country": "Argentina", "city": "Buenos Aires", "tz": "America/Argentina/Buenos_Aires"},
+  {"country": "Armenia", "city": "Yerevan", "tz": "Asia/Yerevan"},
+  {"country": "Aruba", "tz": "America/Aruba"},
+  {"country": "Australia", "city": "Adelaide", "tz": "Australia/Adelaide"},
+  {"country": "Australia", "city": "Alice Springs", "tz": "Australia/Darwin"},
+  {"country": "Australia", "city": "Aṉangu Pitjantjatjara Yankunytjatjara", "tz": "Australia/Adelaide"},
+  {"country": "Australia", "city": "Brisbane", "tz": "Australia/Brisbane"},
+  {"country": "Australia", "city": "Broken Hill", "tz": "Australia/Broken_Hill"},
+  {"country": "Australia", "city": "Canberra", "tz": "Australia/Sydney"},
+  {"country": "Australia", "city": "Cocklebiddy", "tz": "Australia/Eucla"},
+  {"country": "Australia", "city": "Darwin", "tz": "Australia/Darwin"},
+  {"country": "Australia", "city": "Eucla", "tz": "Australia/Eucla"},
+  {"country": "Australia", "city": "Gold Coast", "tz": "Australia/Brisbane"},
+  {"country": "Australia", "city": "Lord Howe Island", "tz": "Australia/Lord_Howe"},
+  {"country": "Australia", "city": "Macquarie Island", "tz": "Antarctica/Macquarie"},
+  {"country": "Australia", "city": "Madura", "tz": "Australia/Eucla"},
+  {"country": "Australia", "city": "Mandurah", "tz": "Australia/Perth"},
+  {"country": "Australia", "city": "Melbourne", "tz": "Australia/Melbourne"},
+  {"country": "Australia", "city": "Mundrabilla", "tz": "Australia/Eucla"},
+  {"country": "Australia", "city": "Northern Territory", "tz": "Australia/Darwin"},
+  {"country": "Australia", "city": "Perth", "tz": "Australia/Perth"},
+  {"country": "Australia", "city": "Queensland", "tz": "Australia/Brisbane"},
+  {"country": "Australia", "city": "South Australia", "tz": "Australia/Adelaide"},
+  {"country": "Australia", "city": "Sydney", "tz": "Australia/Sydney"},
+  {"country": "Australia", "city": "Tasmania", "tz": "Australia/Hobart"},
+  {"country": "Australia", "city": "Western Australia", "tz": "Australia/Perth"},
+  {"country": "Austria", "tz": "Europe/Vienna"},
+  {"country": "Azerbaijan", "city": "Ganja", "tz": "Asia/Baku"},
+  {"country": "Azores", "city": "Ponta Delgada", "tz": "Atlantic/Azores"},
+  {"country": "Bahamas", "tz": "America/Nassau"},
+  {"country": "Bahrain", "tz": "Asia/Bahrain"},
+  {"country": "Bangladesh", "city": "Dhaka", "tz": "Asia/Dhaka"},
+  {"country": "Barbados", "tz": "America/Barbados"},
+  {"country": "Belarus", "tz": "Europe/Minsk"},
+  {"country": "Belgium", "tz": "Europe/Brussels"},
+  {"country": "Belize", "tz": "America/Belize"},
+  {"country": "Benin", "tz": "Africa/Porto-Novo"},
+  {"country": "Bermuda", "tz": "Atlantic/Bermuda"},
+  {"country": "Bhutan", "city": "Thimphu", "tz": "Asia/Thimphu"},
+  {"country": "Bolivia", "tz": "America/La_Paz"},
+  {"country": "Bosnia-Herzegovina", "tz": "Europe/Sarajevo"},
+  {"country": "Botswana", "tz": "Africa/Gaborone"},
+  {"country": "Brazil", "city": "Fernando de Noronha, Pernambuco", "tz": "America/Noronha"},
+  {"country": "Brazil", "city": "Manaus", "tz": "America/Manaus"},
+  {"country": "Brazil", "city": "Rio Branco", "tz": "America/Rio_Branco"},
+  {"country": "Brazil", "city": "Rio de Janeiro", "tz": "America/Sao_Paulo"},
+  {"country": "Brazil", "city": "Salvador", "tz": "America/Bahia"},
+  {"country": "Brazil", "city": "São Paulo", "tz": "America/Sao_Paulo"},
+  {"country": "British Indian Ocean Territory", "city": "Diego Garcia", "tz": "Indian/Chagos"},
+  {"country": "British Virgin Islands", "tz": "America/Tortola"},
+  {"country": "Brunei", "city": "Bandar Seri Begawan", "tz": "Asia/Brunei"},
+  {"country": "Bulgaria", "tz": "Europe/Sofia"},
+  {"country": "Burkina Faso", "tz": "Africa/Ouagadougou"},
+  {"country": "Burundi", "tz": "Africa/Bujumbura"},
+  {"country": "CAR", "tz": "Africa/Bangui"},
+  {"country": "Cabo Verde", "city": "Praia", "tz": "Atlantic/Cape_Verde"},
+  {"country": "Cambodia", "city": "Phnom Penh", "tz": "Asia/Phnom_Penh"},
+  {"country": "Cameroon", "tz": "Africa/Douala"},
+  {"country": "Canada", "city": "Alberta", "tz": "America/Edmonton"},
+  {"country": "Canada", "city": "Grand Falls-Windsor", "tz": "America/St_Johns"},
+  {"country": "Canada", "city": "Halifax", "tz": "America/Halifax"},
+  {"country": "Canada", "city": "Inuvik", "tz": "America/Inuvik"},
+  {"country": "Canada", "city": "Mary's Harbour", "tz": "America/St_Johns"},
+  {"country": "Canada", "city": "Montreal", "tz": "America/Toronto"},
+  {"country": "Canada", "city": "Northwest Territories", "tz": "America/Edmonton"},
+  {"country": "Canada", "city": "Paradise (Newfoundland and Labrador)", "tz": "America/St_Johns"},
+  {"country": "Canada", "city": "St. John's", "tz": "America/St_Johns"},
+  {"country": "Canada", "city": "Stephenville", "tz": "America/St_Johns"},
+  {"country": "Canada", "city": "Surrey", "tz": "America/Vancouver"},
+  {"country": "Canada", "city": "Toronto", "tz": "America/Toronto"},
+  {"country": "Canada", "city": "Vancouver", "tz": "America/Vancouver"},
+  {"country": "Canada", "city": "Winnipeg", "tz": "America/Winnipeg"},
+  {"country": "Canada", "city": "Yukon", "tz": "America/Whitehorse"},
+  {"country": "Canary Islands", "tz": "Atlantic/Canary"},
+  {"country": "Caribbean Netherlands", "tz": "America/Kralendijk"},
+  {"country": "Cayman Islands", "tz": "America/Cayman"},
+  {"country": "Chad", "tz": "Africa/Ndjamena"},
+  {"country": "Chile", "city": "Easter Island", "tz": "Pacific/Easter"},
+  {"country": "Chile", "city": "Santiago", "tz": "America/Santiago"},
+  {"country": "China", "city": "Beijing", "tz": "Asia/Shanghai"},
+  {"country": "China", "city": "Shanghai", "tz": "Asia/Shanghai"},
+  {"country": "China", "city": "Shenzhen", "tz": "Asia/Shanghai"},
+  {"country": "China", "city": "Wuhan", "tz": "Asia/Shanghai"},
+  {"country": "Christmas Island", "tz": "Indian/Christmas"},
+  {"country": "Cocos (Keeling) Islands", "city": "Home Island", "tz": "Indian/Cocos"},
+  {"country": "Cocos (Keeling) Islands", "city": "West Island", "tz": "Indian/Cocos"},
+  {"country": "Colombia", "tz": "America/Bogota"},
+  {"country": "Comoros", "tz": "Indian/Comoro"},
+  {"country": "Congo-Brazzaville", "tz": "Africa/Brazzaville"},
+  {"country": "Cook Islands", "city": "Avarua", "tz": "Pacific/Rarotonga"},
+  {"country": "Cook Islands", "city": "Rarotonga", "tz": "Pacific/Rarotonga"},
+  {"country": "Costa Rica", "tz": "America/Costa_Rica"},
+  {"country": "Cote d'Ivoire", "tz": "Africa/Abidjan"},
+  {"country": "Croatia", "tz": "Europe/Zagreb"},
+  {"country": "Cuba", "tz": "America/Havana"},
+  {"country": "Curacao", "tz": "America/Curacao"},
+  {"country": "Cyprus", "tz": "Asia/Nicosia"},
+  {"country": "Czechia", "tz": "Europe/Prague"},
+  {"country": "DRC", "tz": "Africa/Lubumbashi"},
+  {"country": "DRC", "city": "Kinshasa", "tz": "Africa/Kinshasa"},
+  {"country": "Denmark", "tz": "Europe/Copenhagen"},
+  {"country": "Djibouti", "tz": "Africa/Djibouti"},
+  {"country": "Dominica", "tz": "America/Dominica"},
+  {"country": "Dominican Republic", "tz": "America/Santo_Domingo"},
+  {"country": "East Timor", "city": "Dili", "tz": "Asia/Dili"},
+  {"country": "Ecuador", "city": "Guayaquil", "tz": "America/Guayaquil"},
+  {"country": "Ecuador", "city": "Puerto Ayora", "tz": "Pacific/Galapagos"},
+  {"country": "Egypt", "tz": "Africa/Cairo"},
+  {"country": "El Salvador", "tz": "America/El_Salvador"},
+  {"country": "Equatorial Guinea", "tz": "Africa/Malabo"},
+  {"country": "Eritrea", "tz": "Africa/Asmara"},
+  {"country": "Estonia", "tz": "Europe/Tallinn"},
+  {"country": "Eswatini", "tz": "Africa/Mbabane"},
+  {"country": "Ethiopia", "tz": "Africa/Addis_Ababa"},
+  {"country": "Falkland Islands", "city": "Stanley", "tz": "Atlantic/Stanley"},
+  {"country": "Faroe Islands", "tz": "Atlantic/Faroe"},
+  {"country": "Fiji", "city": "Suva", "tz": "Pacific/Fiji"},
+  {"country": "Finland", "tz": "Europe/Helsinki"},
+  {"country": "France", "tz": "Europe/Paris"},
+  {"country": "France", "city": "Amsterdam Island", "tz": "Indian/Kerguelen"},
+  {"country": "France", "city": "Port-aux-Français", "tz": "Indian/Kerguelen"},
+  {"country": "France", "city": "Wallis and Futuna", "tz": "Pacific/Wallis"},
+  {"country": "French Guiana", "city": "Cayenne", "tz": "America/Cayenne"},
+  {"country": "French Polynesia", "city": "Papeete", "tz": "Pacific/Tahiti"},
+  {"country": "Gabon", "tz": "Africa/Libreville"},
+  {"country": "Gambia", "tz": "Africa/Banjul"},
+  {"country": "Gambier Islands", "city": "Akamaru", "tz": "Pacific/Gambier"},
+  {"country": "Gambier Islands", "city": "Aukena", "tz": "Pacific/Gambier"},
+  {"country": "Gambier Islands", "city": "Mangareva", "tz": "Pacific/Gambier"},
+  {"country": "Gambier Islands", "city": "Taravai", "tz": "Pacific/Gambier"},
+  {"country": "Georgia", "city": "Tbilisi", "tz": "Asia/Tbilisi"},
+  {"country": "Germany", "tz": "Europe/Berlin"},
+  {"country": "Ghana", "tz": "Africa/Accra"},
+  {"country": "Gibraltar", "tz": "Europe/Gibraltar"},
+  {"country": "Greece", "tz": "Europe/Athens"},
+  {"country": "Greenland", "city": "Danmarkshavn", "tz": "America/Danmarkshavn"},
+  {"country": "Greenland", "city": "Ittoqqortoormiit", "tz": "America/Scoresbysund"},
+  {"country": "Greenland", "city": "Kangerlussuaq", "tz": "America/Nuuk"},
+  {"country": "Greenland", "city": "Nuuk", "tz": "America/Nuuk"},
+  {"country": "Greenland", "city": "Qaanaaq", "tz": "America/Thule"},
+  {"country": "Grenada", "tz": "America/Grenada"},
+  {"country": "Guadeloupe", "tz": "America/Guadeloupe"},
+  {"country": "Guam", "city": "Hagåtña", "tz": "Pacific/Guam"},
+  {"country": "Guatemala", "tz": "America/Guatemala"},
+  {"country": "Guinea", "tz": "Africa/Conakry"},
+  {"country": "Guinea-Bissau", "tz": "Africa/Bissau"},
+  {"country": "Guyana", "tz": "America/Guyana"},
+  {"country": "Haiti", "tz": "America/Port-au-Prince"},
+  {"country": "Honduras", "tz": "America/Tegucigalpa"},
+  {"country": "Hong Kong", "tz": "Asia/Hong_Kong"},
+  {"country": "Hungary", "tz": "Europe/Budapest"},
+  {"country": "Iceland", "tz": "Atlantic/Reykjavik"},
+  {"country": "India", "city": "Bangalore", "tz": "Asia/Kolkata"},
+  {"country": "India", "city": "Delhi", "tz": "Asia/Kolkata"},
+  {"country": "India", "city": "Lucknow", "tz": "Asia/Kolkata"},
+  {"country": "India", "city": "Mumbai", "tz": "Asia/Kolkata"},
+  {"country": "Indonesia", "city": "Jakarta", "tz": "Asia/Jakarta"},
+  {"country": "Indonesia", "city": "Jayapura", "tz": "Asia/Jayapura"},
+  {"country": "Indonesia", "city": "Makassar", "tz": "Asia/Makassar"},
+  {"country": "Indonesia", "city": "Manokwari", "tz": "Asia/Jayapura"},
+  {"country": "Iran", "city": "Isfahan", "tz": "Asia/Tehran"},
+  {"country": "Iran", "city": "Karaj", "tz": "Asia/Tehran"},
+  {"country": "Iran", "city": "Mashhad", "tz": "Asia/Tehran"},
+  {"country": "Iran", "city": "Shiraz", "tz": "Asia/Tehran"},
+  {"country": "Iran", "city": "Tabriz", "tz": "Asia/Tehran"},
+  {"country": "Iran", "city": "Tehran", "tz": "Asia/Tehran"},
+  {"country": "Iraq", "tz": "Asia/Baghdad"},
+  {"country": "Ireland", "tz": "Europe/Dublin"},
+  {"country": "Isle of Man", "tz": "Europe/Isle_of_Man"},
+  {"country": "Israel", "tz": "Asia/Jerusalem"},
+  {"country": "Italy", "tz": "Europe/Rome"},
+  {"country": "Jamaica", "tz": "America/Jamaica"},
+  {"country": "Japan", "city": "Tokyo", "tz": "Asia/Tokyo"},
+  {"country": "Jersey", "tz": "Europe/Jersey"},
+  {"country": "Jordan", "tz": "Asia/Amman"},
+  {"country": "Kazakhstan", "city": "Aqtöbe", "tz": "Asia/Aqtobe"},
+  {"country": "Kazakhstan", "city": "Astana", "tz": "Asia/Almaty"},
+  {"country": "Kazakhstan", "city": "Oral", "tz": "Asia/Oral"},
+  {"country": "Kenya", "tz": "Africa/Nairobi"},
+  {"country": "Kiribati", "city": "Gilbert Islands", "tz": "Pacific/Tarawa"},
+  {"country": "Kiribati", "city": "Kanton", "tz": "Pacific/Kanton"},
+  {"country": "Kiribati", "city": "Kiritimati", "tz": "Pacific/Kiritimati"},
+  {"country": "Kiribati", "city": "Line Islands", "tz": "Pacific/Kiritimati"},
+  {"country": "Kiribati", "city": "Phoenix Islands", "tz": "Pacific/Kanton"},
+  {"country": "Kiribati", "city": "Tarawa", "tz": "Pacific/Tarawa"},
+  {"country": "Kuwait", "tz": "Asia/Kuwait"},
+  {"country": "Kyrgyzstan", "city": "Bishkek", "tz": "Asia/Bishkek"},
+  {"country": "Laos", "city": "Vientiane", "tz": "Asia/Vientiane"},
+  {"country": "Latvia", "tz": "Europe/Riga"},
+  {"country": "Lebanon", "tz": "Asia/Beirut"},
+  {"country": "Leeward Islands", "city": "Bora Bora", "tz": "Pacific/Tahiti"},
+  {"country": "Leeward Islands", "city": "Huahine", "tz": "Pacific/Tahiti"},
+  {"country": "Leeward Islands", "city": "Raiatea", "tz": "Pacific/Tahiti"},
+  {"country": "Leeward Islands", "city": "Tahaa", "tz": "Pacific/Tahiti"},
+  {"country": "Lesotho", "tz": "Africa/Maseru"},
+  {"country": "Liberia", "tz": "Africa/Monrovia"},
+  {"country": "Libya", "tz": "Africa/Tripoli"},
+  {"country": "Liechtenstein", "tz": "Europe/Vaduz"},
+  {"country": "Lithuania", "tz": "Europe/Vilnius"},
+  {"country": "Luxembourg", "tz": "Europe/Luxembourg"},
+  {"country": "Macau", "tz": "Asia/Macau"},
+  {"country": "Madagascar", "tz": "Indian/Antananarivo"},
+  {"country": "Malawi", "tz": "Africa/Blantyre"},
+  {"country": "Malaysia", "city": "Kuala Lumpur", "tz": "Asia/Kuala_Lumpur"},
+  {"country": "Maldives", "city": "Malé", "tz": "Indian/Maldives"},
+  {"country": "Mali", "tz": "Africa/Bamako"},
+  {"country": "Malta", "tz": "Europe/Malta"},
+  {"country": "Marquesas Islands", "city": "Fatu Hiva", "tz": "Pacific/Marquesas"},
+  {"country": "Marquesas Islands", "city": "Hiva Oa", "tz": "Pacific/Marquesas"},
+  {"country": "Marquesas Islands", "city": "Nuku Hiva", "tz": "Pacific/Marquesas"},
+  {"country": "Marquesas Islands", "city": "Tahuata", "tz": "Pacific/Marquesas"},
+  {"country": "Marquesas Islands", "city": "Ua Huka", "tz": "Pacific/Marquesas"},
+  {"country": "Marquesas Islands", "city": "Ua Pou", "tz": "Pacific/Marquesas"},
+  {"country": "Marshall Islands", "city": "Majuro", "tz": "Pacific/Majuro"},
+  {"country": "Martinique", "tz": "America/Martinique"},
+  {"country": "Mauritania", "tz": "Africa/Nouakchott"},
+  {"country": "Mauritius", "city": "Port Louis", "tz": "Indian/Mauritius"},
+  {"country": "Mayotte", "tz": "Indian/Mayotte"},
+  {"country": "Mexico", "city": "Cancún", "tz": "America/Cancun"},
+  {"country": "Mexico", "city": "Ciudad Juárez", "tz": "America/Ciudad_Juarez"},
+  {"country": "Mexico", "city": "Hermosillo", "tz": "America/Hermosillo"},
+  {"country": "Mexico", "city": "Mexicali", "tz": "America/Tijuana"},
+  {"country": "Mexico", "city": "Mexico City", "tz": "America/Mexico_City"},
+  {"country": "Mexico", "city": "Tijuana", "tz": "America/Tijuana"},
+  {"country": "Micronesia", "city": "Moen", "tz": "Pacific/Chuuk"},
+  {"country": "Micronesia", "city": "Palikir", "tz": "Pacific/Pohnpei"},
+  {"country": "Moldova", "tz": "Europe/Chisinau"},
+  {"country": "Monaco", "tz": "Europe/Monaco"},
+  {"country": "Mongolia", "city": "Hovd", "tz": "Asia/Hovd"},
+  {"country": "Mongolia", "city": "Ulaanbaatar", "tz": "Asia/Ulaanbaatar"},
+  {"country": "Montenegro", "tz": "Europe/Podgorica"},
+  {"country": "Morocco", "tz": "Africa/Casablanca"},
+  {"country": "Mozambique", "tz": "Africa/Maputo"},
+  {"country": "Myanmar", "city": "Naypyidaw", "tz": "Asia/Yangon"},
+  {"country": "Myanmar", "city": "Yangon", "tz": "Asia/Yangon"},
+  {"country": "Namibia", "tz": "Africa/Windhoek"},
+  {"country": "Nauru", "city": "Yaren", "tz": "Pacific/Nauru"},
+  {"country": "Nepal", "city": "Biratnagar", "tz": "Asia/Kathmandu"},
+  {"country": "Nepal", "city": "Kathmandu", "tz": "Asia/Kathmandu"},
+  {"country": "Nepal", "city": "Pokhara", "tz": "Asia/Kathmandu"},
+  {"country": "Netherlands", "tz": "Europe/Amsterdam"},
+  {"country": "New Caledonia", "city": "Noumea", "tz": "Pacific/Noumea"},
+  {"country": "New Zealand", "city": "Auckland", "tz": "Pacific/Auckland"},
+  {"country": "New Zealand", "city": "Chatham Islands", "tz": "Pacific/Chatham"},
+  {"country": "New Zealand", "city": "Wellington", "tz": "Pacific/Auckland"},
+  {"country": "Nicaragua", "tz": "America/Managua"},
+  {"country": "Niger", "tz": "Africa/Niamey"},
+  {"country": "Nigeria", "tz": "Africa/Lagos"},
+  {"country": "Niue", "city": "Alofi", "tz": "Pacific/Niue"},
+  {"country": "Norfolk Island", "city": "Kingston", "tz": "Pacific/Norfolk"},
+  {"country": "North Korea", "city": "Pyongyang", "tz": "Asia/Pyongyang"},
+  {"country": "North Macedonia", "tz": "Europe/Skopje"},
+  {"country": "Northern Mariana Islands", "tz": "Pacific/Saipan"},
+  {"country": "Norway", "tz": "Europe/Oslo"},
+  {"country": "Oman", "city": "Muscat", "tz": "Asia/Muscat"},
+  {"country": "Pakistan", "city": "Islamabad", "tz": "Asia/Karachi"},
+  {"country": "Pakistan", "city": "Karachi", "tz": "Asia/Karachi"},
+  {"country": "Palau", "city": "Ngerulmud", "tz": "Pacific/Palau"},
+  {"country": "Palestinian Territories", "tz": "Asia/Hebron"},
+  {"country": "Panama", "tz": "America/Panama"},
+  {"country": "Papua New Guinea", "city": "Port Moresby", "tz": "Pacific/Port_Moresby"},
+  {"country": "Paraguay", "city": "Asuncion", "tz": "America/Asuncion"},
+  {"country": "Peru", "tz": "America/Lima"},
+  {"country": "Philippines", "city": "Manila", "tz": "Asia/Manila"},
+  {"country": "Pitcairn Islands", "city": "Adamstown", "tz": "Pacific/Pitcairn"},
+  {"country": "Poland", "tz": "Europe/Warsaw"},
+  {"country": "Portugal", "city": "Azores", "tz": "Atlantic/Azores"},
+  {"country": "Portugal", "city": "Lisbon", "tz": "Europe/Lisbon"},
+  {"country": "Puerto Rico", "tz": "America/Puerto_Rico"},
+  {"country": "Qatar", "tz": "Asia/Qatar"},
+  {"country": "Romania", "tz": "Europe/Bucharest"},
+  {"country": "Russia", "city": "Anadyr", "tz": "Asia/Anadyr"},
+  {"country": "Russia", "city": "Chelyabinsk", "tz": "Asia/Yekaterinburg"},
+  {"country": "Russia", "city": "Irkutsk", "tz": "Asia/Irkutsk"},
+  {"country": "Russia", "city": "Izhevsk", "tz": "Europe/Samara"},
+  {"country": "Russia", "city": "Kaliningrad", "tz": "Europe/Kaliningrad"},
+  {"country": "Russia", "city": "Khabarovsk", "tz": "Asia/Vladivostok"},
+  {"country": "Russia", "city": "Krasnoyarsk", "tz": "Asia/Krasnoyarsk"},
+  {"country": "Russia", "city": "Magadan", "tz": "Asia/Magadan"},
+  {"country": "Russia", "city": "Moscow", "tz": "Europe/Moscow"},
+  {"country": "Russia", "city": "Norilsk", "tz": "Asia/Krasnoyarsk"},
+  {"country": "Russia", "city": "Novosibirsk", "tz": "Asia/Novosibirsk"},
+  {"country": "Russia", "city": "Omsk", "tz": "Asia/Omsk"},
+  {"country": "Russia", "city": "Petropavlovsk-Kamchatsky", "tz": "Asia/Kamchatka"},
+  {"country": "Russia", "city": "Pevek", "tz": "Asia/Anadyr"},
+  {"country": "Russia", "city": "Saint Petersburg", "tz": "Europe/Moscow"},
+  {"country": "Russia", "city": "Samara", "tz": "Europe/Samara"},
+  {"country": "Russia", "city": "Srednekolymsk", "tz": "Asia/Srednekolymsk"},
+  {"country": "Russia", "city": "Tolyatti", "tz": "Europe/Samara"},
+  {"country": "Russia", "city": "Verkhoyansk", "tz": "Asia/Vladivostok"},
+  {"country": "Russia", "city": "Vladivostok", "tz": "Asia/Vladivostok"},
+  {"country": "Russia", "city": "Yakutsk", "tz": "Asia/Yakutsk"},
+  {"country": "Russia", "city": "Yekaterinburg", "tz": "Asia/Yekaterinburg"},
+  {"country": "Russia", "city": "Yuzhno-Sakhalinsk", "tz": "Asia/Sakhalin"},
+  {"country": "Rwanda", "tz": "Africa/Kigali"},
+  {"country": "Réunion", "city": "Saint-Denis", "tz": "Indian/Reunion"},
+  {"country": "Saint Helena", "tz": "Atlantic/St_Helena"},
+  {"country": "Saint Lucia", "tz": "America/St_Lucia"},
+  {"country": "Saint Pierre and Miquelon", "tz": "America/Miquelon"},
+  {"country": "Samoa", "city": "Apia", "tz": "Pacific/Apia"},
+  {"country": "San Marino", "tz": "Europe/San_Marino"},
+  {"country": "Sao Tome and Principe", "tz": "Africa/Sao_Tome"},
+  {"country": "Saudi Arabia", "tz": "Asia/Riyadh"},
+  {"country": "Senegal", "tz": "Africa/Dakar"},
+  {"country": "Serbia", "tz": "Europe/Belgrade"},
+  {"country": "Seychelles", "city": "Victoria", "tz": "Indian/Mahe"},
+  {"country": "Sierra Leone", "tz": "Africa/Freetown"},
+  {"country": "Singapore", "tz": "Asia/Singapore"},
+  {"country": "Slovakia", "tz": "Europe/Bratislava"},
+  {"country": "Slovenia", "tz": "Europe/Ljubljana"},
+  {"country": "Solomon Islands", "city": "Honiara", "tz": "Pacific/Guadalcanal"},
+  {"country": "Somalia", "tz": "Africa/Mogadishu"},
+  {"country": "South Africa", "city": "Cape Town", "tz": "Africa/Johannesburg"},
+  {"country": "South Georgia and the South Sandwich Islands", "city": "King Edward Point", "tz": "Atlantic/South_Georgia"},
+  {"country": "South Korea", "city": "Seoul", "tz": "Asia/Seoul"},
+  {"country": "South Sudan", "tz": "Africa/Juba"},
+  {"country": "Spain", "tz": "Europe/Madrid"},
+  {"country": "Sri Lanka", "city": "Sri Jayawardenepura Kotte", "tz": "Asia/Colombo"},
+  {"country": "Sudan", "tz": "Africa/Khartoum"},
+  {"country": "Suriname", "city": "Paramaribo", "tz": "America/Paramaribo"},
+  {"country": "Swaziland", "tz": "Africa/Mbabane"},
+  {"country": "Sweden", "tz": "Europe/Stockholm"},
+  {"country": "Switzerland", "tz": "Europe/Zurich"},
+  {"country": "Syria", "tz": "Asia/Damascus"},
+  {"country": "Taiwan", "city": "Taipei", "tz": "Asia/Taipei"},
+  {"country": "Tajikistan", "city": "Dushanbe", "tz": "Asia/Dushanbe"},
+  {"country": "Tanzania", "tz": "Africa/Dar_es_Salaam"},
+  {"country": "Thailand", "city": "Bangkok", "tz": "Asia/Bangkok"},
+  {"country": "Timor-Leste", "city": "Dili", "tz": "Asia/Dili"},
+  {"country": "Togo", "tz": "Africa/Lome"},
+  {"country": "Tokelau", "city": "Atafu", "tz": "Pacific/Fakaofo"},
+  {"country": "Tokelau", "city": "Fakaofo", "tz": "Pacific/Fakaofo"},
+  {"country": "Tonga", "city": "Nuku'alofa", "tz": "Pacific/Tongatapu"},
+  {"country": "Trinidad and Tobago", "tz": "America/Port_of_Spain"},
+  {"country": "Tunisia", "tz": "Africa/Tunis"},
+  {"country": "Turkey", "tz": "Europe/Istanbul"},
+  {"country": "Turkmenistan", "city": "Ashgabat", "tz": "Asia/Ashgabat"},
+  {"country": "Tuvalu", "city": "Funafuti", "tz": "Pacific/Funafuti"},
+  {"country": "U.S. Virgin Islands", "tz": "America/St_Thomas"},
+  {"country": "Uganda", "tz": "Africa/Kampala"},
+  {"country": "Ukraine", "tz": "Europe/Kyiv"},
+  {"country": "United Arab Emirates", "city": "Dubai", "tz": "Asia/Dubai"},
+  {"country": "United Kingdom", "city": "London", "tz": "Europe/London"},
+  {"country": "United States", "city": "Adak", "tz": "America/Adak"},
+  {"country": "United States", "city": "Alaska", "tz": "America/Anchorage"},
+  {"country": "United States", "city": "Arizona", "tz": "America/Phoenix"},
+  {"country": "United States", "city": "Arkansas", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Atlanta", "tz": "America/New_York"},
+  {"country": "United States", "city": "Baker Island", "tz": "Etc/GMT+12"},
+  {"country": "United States", "city": "Baltimore", "tz": "America/New_York"},
+  {"country": "United States", "city": "Boise", "tz": "America/Boise"},
+  {"country": "United States", "city": "California", "tz": "America/Los_Angeles"},
+  {"country": "United States", "city": "Colorado", "tz": "America/Denver"},
+  {"country": "United States", "city": "Detroit", "tz": "America/Detroit"},
+  {"country": "United States", "city": "Fargo", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Hawaii", "tz": "Pacific/Honolulu"},
+  {"country": "United States", "city": "Houston", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Howland Island", "tz": "Etc/GMT+12"},
+  {"country": "United States", "city": "Huntsville", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Illinois", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Indianapolis", "tz": "America/Indiana/Indianapolis"},
+  {"country": "United States", "city": "Iowa", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Johnston Atoll", "tz": "Pacific/Honolulu"},
+  {"country": "United States", "city": "Las Vegas", "tz": "America/Los_Angeles"},
+  {"country": "United States", "city": "Louisiana", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Louisville", "tz": "America/Kentucky/Louisville"},
+  {"country": "United States", "city": "Massachusetts", "tz": "America/New_York"},
+  {"country": "United States", "city": "Miami", "tz": "America/New_York"},
+  {"country": "United States", "city": "Midway Atoll", "tz": "Pacific/Midway"},
+  {"country": "United States", "city": "Minnesota", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Mississippi", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Missouri", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Montana", "tz": "America/Denver"},
+  {"country": "United States", "city": "Nashville", "tz": "America/Chicago"},
+  {"country": "United States", "city": "New Mexico", "tz": "America/Denver"},
+  {"country": "United States", "city": "New York", "tz": "America/New_York"},
+  {"country": "United States", "city": "Ohio", "tz": "America/New_York"},
+  {"country": "United States", "city": "Oklahoma", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Omaha", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Portland", "tz": "America/Los_Angeles"},
+  {"country": "United States", "city": "Seattle", "tz": "America/Los_Angeles"},
+  {"country": "United States", "city": "Sioux Falls", "tz": "America/Chicago"},
+  {"country": "United States", "city": "South Carolina", "tz": "America/New_York"},
+  {"country": "United States", "city": "Utah", "tz": "America/Denver"},
+  {"country": "United States", "city": "Virginia", "tz": "America/New_York"},
+  {"country": "United States", "city": "Wake Island", "tz": "Pacific/Wake"},
+  {"country": "United States", "city": "Washington", "tz": "America/New_York"},
+  {"country": "United States", "city": "Wichita", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Wisconsin", "tz": "America/Chicago"},
+  {"country": "United States", "city": "Wyoming", "tz": "America/Denver"},
+  {"country": "Uruguay", "city": "Montevideo", "tz": "America/Montevideo"},
+  {"country": "Uzbekistan", "city": "Tashkent", "tz": "Asia/Tashkent"},
+  {"country": "Vanuatu", "city": "Port Vila", "tz": "Pacific/Efate"},
+  {"country": "Vatican", "tz": "Europe/Vatican"},
+  {"country": "Venezuela", "tz": "America/Caracas"},
+  {"country": "Vietnam", "city": "Hanoi", "tz": "Asia/Ho_Chi_Minh"},
+  {"country": "Western Sahara", "tz": "Africa/El_Aaiun"},
+  {"country": "Windward Islands", "city": "Maiao", "tz": "Pacific/Tahiti"},
+  {"country": "Windward Islands", "city": "Mehetia", "tz": "Pacific/Tahiti"},
+  {"country": "Windward Islands", "city": "Moorea", "tz": "Pacific/Tahiti"},
+  {"country": "Windward Islands", "city": "Tahiti", "tz": "Pacific/Tahiti"},
+  {"country": "Windward Islands", "city": "Tetiaroa", "tz": "Pacific/Tahiti"},
+  {"country": "Yemen", "tz": "Asia/Aden"},
+  {"country": "Zambia", "tz": "Africa/Lusaka"},
+  {"country": "Zimbabwe", "tz": "Africa/Harare"}
 ]

@@ -22,26 +22,55 @@ also answer commands in-channel:
 - `!help` — list commands
 - `!source` — link to this repo
 
-Free-text locations are resolved with the [LocationIQ](https://locationiq.com/)
-geocoding API (Nominatim-compatible, but with a usable free-tier rate limit),
-using its `/search` endpoint for geocoding and its `/timezone` endpoint for
-coordinate → IANA timezone lookup. Get a free API key at
-[locationiq.com](https://locationiq.com/) (free tier: 5,000 req/day, 2 req/sec).
+### Place lookups
+
+Two ways to turn `Tokyo` or `paris, texas` into a timezone; pick one with
+`--geocoder`:
+
+- **`geonames`**: a local copy of the [GeoNames](https://www.geonames.org/)
+  list (every place with more than 500 inhabitants). No API key and no request
+  limits. The first start downloads about 14 MB and builds
+  `state/geonames.sqlite` in the background, which takes around 30 seconds;
+  until then lookups answer "try again in a bit". A restart refreshes it once
+  it's 30 days old. When several places share a name, the bigger one usually
+  wins; add a region or country to pick another. Country names are in English.
+- **`locationiq`** (default): the [LocationIQ](https://locationiq.com/) API,
+  which needs a free API key (free tier: 5,000 req/day, 2 req/sec).
+
+Try the GeoNames lookups without starting the bot:
+
+```
+python3 geonames.py lisbon "paris, texas" "porto portugal"
+```
+
+GeoNames data is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## How it works
 
-- **Timezones**: `tz.json` (reused from the original project) lists the
-  countries/cities per UTC offset, used for the scheduled announcements.
-  Timezone-abbreviation lookups (`UTC`, `CET`, `PST`, ...) are built at
-  startup directly from the standard library's IANA tz database
-  (`zoneinfo.available_timezones()`) rather than a bundled data file.
+- **Timezones**: `tz.json` lists the places to announce, each with its IANA
+  timezone name (`{"country": "Canada", "city": "Vancouver", "tz":
+  "America/Vancouver"}`). At startup, before connecting, the bot downloads the
+  latest [tzdata](https://pypi.org/project/tzdata/) from PyPI into `state/`
+  and uses it to group the places by their UTC offset on the holiday, so
+  nothing depends on how old the machine's own timezone data is. If the
+  download fails, it uses the last one it saved, or else the machine's own
+  data. Timezone abbreviations (`UTC`, `CET`, `PST`, ...) come from the same
+  data. Restart the bot to pick up a newer release.
 - **IRC**: a small hand-rolled `asyncio` client — connect over TLS, register,
-  join channels, respond to PING, handle PRIVMSG, basic SASL PLAIN, and
-  auto-reconnect on disconnect. IRC bold/color formatting (`--colors`,
+  join channels, answer commands, SASL PLAIN, and reconnect after a disconnect
+  or when the server stops answering. Messages too long for one IRC line are
+  split between countries. IRC bold/color formatting (`--colors`,
   `--no-colors` to disable) is on by default.
 - **Scheduling**: an async loop walks the sorted timezone list, sleeping
   until each one's local midnight on the target date, broadcasting the
   holiday message, then rolling over to next year once all zones are done.
+  Everything is computed in UTC, so the machine's own timezone doesn't matter
+  (its clock does have to be right).
+- **Restarts**: the last announcement sent to each channel is saved in
+  `state/<command>-<host>.json`, next to the scripts, so a restart or
+  reconnect doesn't repeat it. Delete the file to have it announced again. A
+  greeting missed while offline is still sent if the bot is back within an hour.
 
 ## Install
 
@@ -49,14 +78,23 @@ coordinate → IANA timezone lookup. Get a free API key at
 pip install -r requirements.txt
 ```
 
+The bot keeps its downloads and saved announcements in a `state/` folder next
+to the scripts, created on first start, so it needs write access there.
+
 ## Usage
+
+```
+python3 pyxmasbot.py --geocoder geonames --host irc.libera.chat --nick pyxmasbot --channels '#test'
+
+python3 pynewyearbot.py --geocoder geonames --host irc.libera.chat --nick pynewyearbot --channels '#test'
+```
+
+Or with LocationIQ:
 
 ```
 export LOCATIONIQ_API_KEY=your-locationiq-api-key
 
 python3 pyxmasbot.py --host irc.libera.chat --nick pyxmasbot --channels '#test'
-
-python3 pynewyearbot.py --host irc.libera.chat --nick pynewyearbot --channels '#test'
 ```
 
 `$LOCATIONIQ_API_KEY` is picked up automatically (`--api-key` overrides it if
@@ -71,8 +109,9 @@ that's already set in the real environment.
 | `--port` | `port` | `6697`, or `6667` if `no_ssl` | IRC server port |
 | `--nick` | `nick` | *(required)* | bot nickname |
 | `--channels` | `channels` | *(required)* | one or more channels, e.g. `--channels '#test' '#test2'` |
-| `--api-key` | `api_key` | `$LOCATIONIQ_API_KEY` | LocationIQ API key |
+| `--api-key` | `api_key` | `$LOCATIONIQ_API_KEY` | LocationIQ API key, required unless `geocoder` is `geonames` |
 | `--prefix` | `prefix` | `!` | command prefix |
+| `--geocoder` | `geocoder` | `locationiq` | place lookups: `locationiq`, or `geonames` (local, no API key) |
 | `--geocoder-url` | `geocoder_url` | `https://us1.locationiq.com/v1` | LocationIQ (or Nominatim-compatible) server |
 | `--colors` / `--no-colors` | `colors` (bool) | on | use IRC bold/color formatting in messages |
 | `--password` | `password` | | IRC server password |
@@ -87,13 +126,13 @@ Pass `--config networks.jsonc` instead of the flags above to run several
 networks from one process. It's JSON with `//` and `/* */` comments allowed
 (stripped before parsing — see `networks.example.jsonc`). Each network takes
 the same fields as the CLI flags, with only `host`/`nick`/`channels`
-required. Put settings shared across every network — typically `api_key` —
-at the top level alongside `networks`; a network can still override a shared
+required. Put settings shared across every network — typically `geocoder`
+or `api_key` — at the top level alongside `networks`; a network can still override a shared
 field for itself:
 
 ```jsonc
 {
-  "api_key": "your-locationiq-api-key",
+  "geocoder": "geonames",
   "networks": [
     {
       "host": "irc.libera.chat",
@@ -104,5 +143,5 @@ field for itself:
 }
 ```
 
-A plain `[{...}, {...}]` list (no shared settings, `api_key` per entry or via
-`$LOCATIONIQ_API_KEY`/`.env`) still works too.
+A plain `[{...}, {...}]` list (no shared settings, so `geocoder` or `api_key` per entry, or the
+key via `$LOCATIONIQ_API_KEY`/`.env`) still works too.
