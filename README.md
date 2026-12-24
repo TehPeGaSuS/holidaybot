@@ -1,9 +1,12 @@
-# PyXmasBot / PyNewYearBot
+# HolidayBot
 
-Python reimplementations of [xmasbot](https://github.com/TehPeGaSuS/xmasbot),
-keeping the same behaviour with much less code. Shared logic lives in
-`holidaybot.py`; `pyxmasbot.py` and `pynewyearbot.py` are thin scripts that
-plug in a holiday name, command, and target date.
+An IRC bot that announces Christmas and New Year as they arrive in each
+timezone around the world. It also tells you how long is left for any place
+you ask about.
+
+It comes as two scripts, `pyxmasbot.py` for Christmas and `pynewyearbot.py`
+for New Year, which share their code in `holidaybot.py`. It started as a
+Python version of [xmasbot](https://github.com/TehPeGaSuS/xmasbot).
 
 ## What they do
 
