@@ -43,7 +43,7 @@ Two ways to turn `Tokyo` or `paris, texas` into a timezone; pick one with
 Try the GeoNames lookups without starting the bot:
 
 ```
-python3 geonames.py lisbon "paris, texas" "porto portugal"
+~/virtualenv/bin/python3 geonames.py lisbon "paris, texas" "porto portugal"
 ```
 
 GeoNames data is licensed under
@@ -80,8 +80,15 @@ GeoNames data is licensed under
 ## Install
 
 ```
-pip install -r requirements.txt
+python3 -m venv ~/virtualenv
+~/virtualenv/bin/pip install -r requirements.txt
 ```
+
+Debian and Ubuntu don't let `pip` install outside a virtual environment. If
+the first command fails there, run `sudo apt install python3-venv` and try
+again.
+
+There's no need to activate it: everything below calls its Python directly.
 
 The bot keeps its downloads and saved announcements in a `state/` folder next
 to the scripts, created on first start, so it needs write access there.
@@ -89,9 +96,9 @@ to the scripts, created on first start, so it needs write access there.
 ## Usage
 
 ```
-python3 pyxmasbot.py --geocoder geonames --host irc.libera.chat --nick pyxmasbot --channels '#test'
+~/virtualenv/bin/python3 pyxmasbot.py --geocoder geonames --host irc.libera.chat --nick pyxmasbot --channels '#test'
 
-python3 pynewyearbot.py --geocoder geonames --host irc.libera.chat --nick pynewyearbot --channels '#test'
+~/virtualenv/bin/python3 pynewyearbot.py --geocoder geonames --host irc.libera.chat --nick pynewyearbot --channels '#test'
 ```
 
 Or with LocationIQ:
@@ -99,7 +106,7 @@ Or with LocationIQ:
 ```
 export LOCATIONIQ_API_KEY=your-locationiq-api-key
 
-python3 pyxmasbot.py --host irc.libera.chat --nick pyxmasbot --channels '#test'
+~/virtualenv/bin/python3 pyxmasbot.py --host irc.libera.chat --nick pyxmasbot --channels '#test'
 ```
 
 `$LOCATIONIQ_API_KEY` is picked up automatically (`--api-key` overrides it if
@@ -124,6 +131,7 @@ that's already set in the real environment.
 | `--no-ssl` | `no_ssl` (bool) | | disable TLS |
 | `--bind` | `bind` | | local IPv4/IPv6 address to bind the outgoing connection to |
 | `--alt-nick` | `alt_nick` | | nick to try if `--nick` is taken, before `nick_`/`nick__`/`nick___` |
+| `--once` | | | quit 10 minutes after "That's it" instead of waiting for next year; also works with `--config` |
 
 ### Multiple networks
 
@@ -150,6 +158,64 @@ field for itself:
 
 A plain `[{...}, {...}]` list (no shared settings, so `geocoder` or `api_key` per entry, or the
 key via `$LOCATIONIQ_API_KEY`/`.env`) still works too.
+
+### Starting it every year with systemd
+
+The bot only has something to say from 10:00 UTC on the eve (UTC+14) to 12:00
+UTC on the day (UTC-12). The user units in `systemd/` start it at 09:00 UTC on
+24 and 31 December, and `--once` makes it quit by itself 10 minutes after
+"That's it", which then also says how long until next year's. No root or cron
+needed:
+
+```
+mkdir -p ~/.config/systemd/user/
+cp systemd/* ~/.config/systemd/user/
+```
+
+Edit the two `.service` files in `~/.config/systemd/user/` if the bot isn't in
+`~/holidaybot`, its virtual environment isn't `~/virtualenv`, or its config
+isn't called `networks.jsonc`. Each bot can have a
+config of its own, e.g. for a different nick. Then:
+
+```
+loginctl enable-linger
+systemctl --user daemon-reload
+systemctl --user enable --now pyxmasbot.timer pynewyearbot.timer
+```
+
+- `enable-linger` lets your units run while you're logged out, and start at
+  boot. Some servers only let root do it: `sudo loginctl enable-linger <user>`.
+- `enable --now` starts the timers, not the bots. `systemctl --user
+  list-timers` shows when they will start.
+- The timers fire every 10 minutes during the holiday, so the bot comes back
+  after a reboot. To stop it early, stop the timer too: `systemctl --user stop
+  pyxmasbot.timer pyxmasbot.service`.
+- To start earlier, change the `09` in the `.timer` file, then run
+  `systemctl --user daemon-reload` and restart the timer.
+- Logs: `journalctl --user -u pyxmasbot`.
+
+### Or with cron
+
+Without systemd, a normal user's crontab (`crontab -e`) does the same. The bot
+doesn't need to daemonize: cron already runs it in the background.
+
+```
+# Christmas
+*/10 9-23 24 12 * cd ~/holidaybot && flock -n ~/.pyxmasbot.lock ~/virtualenv/bin/python3 -u pyxmasbot.py --once --config networks.jsonc >> ~/pyxmasbot.log 2>&1
+*/10 0-11 25 12 * cd ~/holidaybot && flock -n ~/.pyxmasbot.lock ~/virtualenv/bin/python3 -u pyxmasbot.py --once --config networks.jsonc >> ~/pyxmasbot.log 2>&1
+# New Year
+*/10 9-23 31 12 * cd ~/holidaybot && flock -n ~/.pynewyearbot.lock ~/virtualenv/bin/python3 -u pynewyearbot.py --once --config networks.jsonc >> ~/pynewyearbot.log 2>&1
+*/10 0-11 1 1 * cd ~/holidaybot && flock -n ~/.pynewyearbot.lock ~/virtualenv/bin/python3 -u pynewyearbot.py --once --config networks.jsonc >> ~/pynewyearbot.log 2>&1
+```
+
+- `flock` does nothing if the bot is already running, so trying every 10
+  minutes only brings it back after a crash or reboot.
+- **These times are for a server set to UTC.** Cron uses the server's own
+  timezone (see `date`), so convert them: the window is 09:00 UTC on the eve
+  to 11:59 UTC on the day. For UTC+1 that's `10-23` and `0-12`. Don't let it
+  run past 12:00 UTC, or the bot comes back after it has said goodbye.
+- To stop it early, comment out the lines first, then `pkill -f pyxmasbot.py`.
+- Use cron or the systemd timers, not both.
 
 ## Credits
 

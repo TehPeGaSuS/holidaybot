@@ -54,6 +54,7 @@ except ImportError:
 HERE = Path(__file__).resolve().parent
 STATE_DIR = HERE / "state"  # downloaded timezone data, what was already announced
 SOURCE_URL = "https://github.com/TehPeGaSuS/holidaybot"  # repo for both bots
+VENV_HINT = 'Start the bot with ~/virtualenv/bin/python3 (see "Install" in the README).'
 ORIGINAL_URL = "https://github.com/TehPeGaSuS/xmasbot"  # the Go bot this ports
 
 # mIRC color codes (https://modern.ircdocs.horse/formatting.html), matching
@@ -507,6 +508,12 @@ class IRC:
             for part in split_message(line, limit):
                 await self._send(f"PRIVMSG {target} :{part}")
 
+    async def quit(self, reason: str):
+        try:
+            await self._send(f"QUIT :{reason}")
+        except OSError:
+            pass  # already disconnected
+
     async def confirm(self):
         """Wait until the server has processed everything sent so far, so a
         message written to a dead connection isn't taken for delivered."""
@@ -722,6 +729,8 @@ class Bot:
     target: datetime = None
     zones: list[TZEntry] = None
     closing: tuple[datetime, str] | None = None  # the last "That's it" and its holiday
+    once: bool = False  # stop after this holiday instead of going on to next year's
+    leave_at: datetime | None = None  # with once: when to stop
 
     def __post_init__(self):
         if self.target is None:
@@ -743,6 +752,10 @@ class Bot:
 
     # How late a greeting missed while offline is still sent.
     CATCH_UP = timedelta(hours=1)
+    # With once: how long to stay after "That's it", and when to give up on a
+    # network we can't reach (counted from the holiday's 00:00 UTC).
+    LINGER = timedelta(minutes=10)
+    DEADLINE = timedelta(hours=13)
 
     async def announce_loop(self):
         await self.irc.joined.wait()
@@ -761,10 +774,35 @@ class Bot:
             year = self.col_b(str(self.target.year))
             aoe = self.col_b("Anywhere on Earth")
             await self._catch_up()
-            self.closing = (self.target, f"{thats_it}, {self.col_a(self.holiday)} {year} is here {aoe}")
+            self.closing = (self.target, f"{thats_it}, {self.col_a(self.holiday)} {year} is here {aoe}{self._see_you()}")
             await self._catch_up()
+            if self.once:
+                await self._linger()
+                return
             self.target = self.target.replace(year=self.target.year + 1)
             self.zones = load_zones(self.target.year, self.month, self.day)
+
+    def _see_you(self) -> str:
+        """With once, "That's it" also tells how long until next year's first zone."""
+        if not self.once:
+            return ""
+        target = self.target.replace(year=self.target.year + 1)
+        first = load_zones(target.year, self.month, self.day)[0]
+        left = target - timedelta(seconds=self.zone_offset_seconds(first)) - datetime.now(timezone.utc)
+        return f". {self.col_a('Next ' + self.holiday)} in {self.col_b(human_duration(left))} in {first.label(self.colors)}"
+
+    async def _linger(self):
+        """Keep answering commands for a while; a channel we only get into
+        meanwhile still hears "That's it"."""
+        if self.leave_at is None:  # else we reconnected
+            self.leave_at = datetime.now(timezone.utc) + self.LINGER
+        while (left := self.leave_at - datetime.now(timezone.utc)) > timedelta(0):
+            self.irc.channel_joined.clear()
+            await self._catch_up()
+            try:
+                await asyncio.wait_for(self.irc.channel_joined.wait(), left.total_seconds())
+            except asyncio.TimeoutError:
+                pass
 
     async def _catch_up(self):
         """Send what a channel missed while we weren't in it: greetings up to
@@ -920,7 +958,7 @@ class HolidaySpec:
     secondary_color: str = IRC_GREEN
 
 
-async def run(args, spec: HolidaySpec):
+async def run(args, spec: HolidaySpec, once: bool = False):
     abbrs = build_abbr_table()
     if args.geocoder == "geonames":
         geocoder = geonames.GeoNames()
@@ -932,17 +970,32 @@ async def run(args, spec: HolidaySpec):
     state = state_for(spec.cmd, args)
     bot = Bot(irc=irc, state=state, prefix=args.prefix, abbrs=abbrs, geocoder=geocoder,
               holiday=spec.name, cmd=spec.cmd, month=spec.month, day=spec.day, colors=args.colors,
-              primary_color=spec.primary_color, secondary_color=spec.secondary_color)
+              primary_color=spec.primary_color, secondary_color=spec.secondary_color, once=once)
+    if not once:
+        await _stay_connected(irc, bot)
+        return
+    left = bot.target + bot.DEADLINE - datetime.now(timezone.utc)
+    try:
+        await asyncio.wait_for(_stay_connected(irc, bot), max(left.total_seconds(), 0))
+    except asyncio.TimeoutError:
+        print(f"{args.host}: the holiday is over, giving up", file=sys.stderr)
 
+
+async def _stay_connected(irc: IRC, bot: Bot):
+    """Run the bot, reconnecting as needed, until its announcements are done
+    (which only happens with once)."""
     while True:
         tasks = [asyncio.create_task(irc.run(bot.on_message)), asyncio.create_task(bot.announce_loop())]
         try:
-            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
             for t in done:
                 t.result()
+            if tasks[1] in done:
+                await irc.quit(f"{bot.holiday}!")
+                return
         except Exception as exc:  # noqa: BLE001 - one network's trouble mustn't stop the others
             reason = str(exc) or type(exc).__name__
-            print(f"{args.host}: {reason}; reconnecting in 30s", file=sys.stderr)
+            print(f"{irc.host}: {reason}; reconnecting in 30s", file=sys.stderr)
         finally:
             for t in tasks:
                 t.cancel()
@@ -1056,6 +1109,8 @@ def parse_args(spec: HolidaySpec):
                     help="use IRC bold/color formatting in messages (default: on)")
     p.add_argument("--bind", default=None, help="local IPv4/IPv6 address to bind the outgoing connection to")
     p.add_argument("--alt-nick", default=None, help="nick to try if --nick is taken, before nick_/nick__/nick___")
+    p.add_argument("--once", action="store_true",
+                    help="quit shortly after \"That's it\" instead of waiting for next year (works with --config)")
     args = p.parse_args()
     if args.config:
         network_flags = ["--host", "--port", "--nick", "--channels", "--api-key", "--geocoder", "--geocoder-url",
@@ -1082,10 +1137,12 @@ async def main(spec: HolidaySpec):
         all_args = [network_args(n, shared) for n in networks]
     else:
         all_args = [args]
+    if requests is None and any(a.geocoder == "locationiq" for a in all_args):
+        sys.exit(f"Missing Python package: requests. {VENV_HINT}")
     update_tzdata()
     if not load_zones(datetime.now(timezone.utc).year, spec.month, spec.day):
-        sys.exit("no timezone data: check the internet connection, or run: pip install -r requirements.txt")
+        sys.exit(f"no timezone data: check the internet connection. {VENV_HINT}")
     if any(a.geocoder == "geonames" for a in all_args):
         # In the background: building the place list mustn't delay announcements.
         threading.Thread(target=geonames.update, kwargs={"keep_trying": True}, daemon=True).start()
-    await asyncio.gather(*(run(a, spec) for a in all_args))
+    await asyncio.gather(*(run(a, spec, args.once) for a in all_args))

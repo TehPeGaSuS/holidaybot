@@ -1,0 +1,10 @@
+# Started by pyxmasbot.timer. Change the paths and the config file to yours.
+[Unit]
+Description=Christmas IRC bot
+Documentation=https://github.com/TehPeGaSuS/holidaybot
+
+[Service]
+WorkingDirectory=%h/holidaybot
+ExecStart=%h/virtualenv/bin/python3 -u pyxmasbot.py --once --config networks.jsonc
+Restart=on-failure
+RestartSec=30
