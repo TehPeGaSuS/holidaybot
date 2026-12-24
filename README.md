@@ -115,7 +115,7 @@ export LOCATIONIQ_API_KEY=your-locationiq-api-key
 `$LOCATIONIQ_API_KEY` is picked up automatically (`--api-key` overrides it if
 both are set), so one API key covers every network without repeating it. A
 `.env` file (`LOCATIONIQ_API_KEY=...`, one `KEY=VALUE` per line) in the
-working directory is loaded automatically too, without overriding a variable
+working directory or next to the scripts is loaded automatically too, without overriding a variable
 that's already set in the real environment.
 
 | Flag | Config field | Default | Description |
@@ -182,9 +182,12 @@ went wrong and it says what.
 Add a line per bot to your user's crontab (`crontab -e`):
 
 ```
-*/10 * * 12,1 * cd ~/holidaybot && ~/virtualenv/bin/python3 pyxmasbot.py --once --config networks.jsonc
-*/10 * * 12,1 * cd ~/holidaybot && ~/virtualenv/bin/python3 pynewyearbot.py --once --config networks.jsonc
+*/10 * * 12 * ~/virtualenv/bin/python3 ~/holidaybot/pyxmasbot.py --once --config ~/holidaybot/networks.jsonc
+*/10 * * 12,1 * ~/virtualenv/bin/python3 ~/holidaybot/pynewyearbot.py --once --config ~/holidaybot/networks.jsonc
 ```
+
+There's no need for exact dates: each bot knows its own holiday, and exits
+straight away at any other time.
 
 To stop a bot early, comment out its line first, or it comes back within 10
 minutes. Then `pkill -f pyxmasbot.py`.

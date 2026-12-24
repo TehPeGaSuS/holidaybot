@@ -1098,7 +1098,7 @@ async def _stay_connected(irc: IRC, bot: Bot):
 API_KEY_ENV_VAR = "LOCATIONIQ_API_KEY"
 
 
-def load_dotenv(path: str = ".env") -> None:
+def load_dotenv(path: str | Path = ".env") -> None:
     """Load KEY=VALUE lines from a .env file into os.environ (without
     overriding variables already set in the real environment). No new
     dependency for this -- same spirit as strip_json_comments()."""
@@ -1222,6 +1222,7 @@ def parse_args(spec: HolidaySpec):
 
 async def main(spec: HolidaySpec):
     load_dotenv()
+    load_dotenv(HERE / ".env")  # e.g. started by cron, from another folder
     args = parse_args(spec)
     log = None
     # Cron mails whatever we print, so don't say "nothing to do" to nobody.
