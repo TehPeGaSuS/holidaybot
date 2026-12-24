@@ -68,9 +68,11 @@ GeoNames data is licensed under
   Everything is computed in UTC, so the machine's own timezone doesn't matter
   (its clock does have to be right).
 - **Restarts**: the last announcement sent to each channel is saved in
-  `state/<command>-<host>.json`, next to the scripts, so a restart or
+  `state/<command>-<host>-<id>.json`, next to the scripts, so a restart or
   reconnect doesn't repeat it. Delete the file to have it announced again. A
-  greeting missed while offline is still sent if the bot is back within an hour.
+  greeting missed while offline is still sent if the bot is back within an hour. Channels
+  the bot couldn't join are retried every 5 minutes, and get the countdown
+  once it's in.
 
 ## Install
 

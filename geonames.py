@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -31,7 +32,7 @@ MAX_AGE = 30 * 86400  # seconds before a restart fetches the list again
 
 # Names people use that differ from GeoNames' country list.
 COUNTRY_ALIASES = {
-    "US": ["usa", "united states of america", "america"],
+    "US": ["us", "usa", "united states of america", "america"],
     "GB": ["uk", "great britain", "britain"],
     "AE": ["uae"], "CF": ["car"], "CD": ["drc", "dr congo", "congo kinshasa"], "CG": ["congo", "congo brazzaville"],
     "CI": ["cote d'ivoire"], "CV": ["cape verde"], "CZ": ["czech republic"], "MK": ["macedonia"],
@@ -39,13 +40,15 @@ COUNTRY_ALIASES = {
     "TL": ["east timor"], "TR": ["turkey", "turkiye"], "VA": ["vatican city"],
 }
 
+SCHEMA_VERSION = 2  # raise it when the tables or key() change, to rebuild old files
 SCHEMA = """
 CREATE TABLE country (code TEXT PRIMARY KEY, name TEXT);
 CREATE TABLE country_name (key TEXT PRIMARY KEY, code TEXT) WITHOUT ROWID;
-CREATE TABLE region (country TEXT, code TEXT, name TEXT, key TEXT, PRIMARY KEY (country, code)) WITHOUT ROWID;
-CREATE INDEX region_key ON region (key);
+CREATE TABLE region (country TEXT, code TEXT, name TEXT, PRIMARY KEY (country, code)) WITHOUT ROWID;
+CREATE TABLE region_name (key TEXT, country TEXT, code TEXT, PRIMARY KEY (key, country, code)) WITHOUT ROWID;
 CREATE TABLE place (id INTEGER PRIMARY KEY, name TEXT, country TEXT, region TEXT,
                     tz TEXT, population INTEGER, capital INTEGER);
+CREATE INDEX place_region ON place (country, region);
 CREATE TABLE place_name (key TEXT, place INTEGER, main INTEGER, PRIMARY KEY (key, place)) WITHOUT ROWID;
 """
 
@@ -55,7 +58,9 @@ class LookupFailed(Exception):
 
 
 def key(text: str) -> str:
-    """'São Paulo' -> 'sao paulo', "St. John's" -> 'st johns'."""
+    """'São Paulo' -> 'sao paulo', "St. John's" -> 'st johns',
+    'D.C.' -> 'dc'."""
+    text = re.sub(r"(?<=\b\w)\.(?=\w\b|\W|$)", "", text)
     text = unicodedata.normalize("NFKD", text.casefold())
     text = "".join(c for c in text if not unicodedata.combining(c) and c not in "'’`")
     return " ".join("".join(c if c.isalnum() else " " for c in text).split())
@@ -80,6 +85,7 @@ def build(path: Path = DB_PATH) -> None:
     try:
         with closing(sqlite3.connect(tmp)) as db:
             db.executescript(SCHEMA)
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
             for line in countries.splitlines():
                 if line.startswith("#") or not line.strip():
                     continue
@@ -90,7 +96,9 @@ def build(path: Path = DB_PATH) -> None:
             for line in regions.splitlines():
                 code, name, ascii_name = line.split("\t")[:3]
                 cc, _, admin = code.partition(".")
-                db.execute("INSERT OR IGNORE INTO region VALUES (?, ?, ?, ?)", (cc, admin, name, key(ascii_name)))
+                db.execute("INSERT OR IGNORE INTO region VALUES (?, ?, ?)", (cc, admin, name))
+                db.executemany("INSERT OR IGNORE INTO region_name VALUES (?, ?, ?)",
+                               [(k, cc, admin) for k in {key(name), key(ascii_name)}])
             count = 0
             for line in places.split("\n"):
                 if not line:
@@ -114,19 +122,34 @@ def build(path: Path = DB_PATH) -> None:
             os.unlink(tmp)
 
 
-def update(path: Path = DB_PATH, attempts: int = 3) -> None:
-    """Make sure there is a recent database. On failure, keep the old one."""
-    if path.is_file() and time.time() - path.stat().st_mtime < MAX_AGE:
-        return
-    for attempt in range(1, attempts + 1):
+def _usable(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as db:
+            return db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+    except sqlite3.Error:
+        return False
+
+
+def update(path: Path = DB_PATH, attempts: int = 3, keep_trying: bool = False) -> None:
+    """Make sure there is a recent database. On failure, keep the old one; if
+    there is none, keep_trying goes on for as long as it takes."""
+    attempt = 0
+    while not (_usable(path) and time.time() - path.stat().st_mtime < MAX_AGE):
+        attempt += 1
         try:
             build(path)
             print("place list: downloaded from GeoNames", file=sys.stderr)
             return
         except Exception as exc:  # noqa: BLE001 - the bot works without lookups
-            print(f"place list download failed ({attempt}/{attempts}): {exc}", file=sys.stderr)
-            if attempt < attempts:
-                time.sleep(3)
+            print(f"place list download failed (try {attempt}): {exc}", file=sys.stderr)
+        if attempt < attempts:
+            time.sleep(3)
+        elif keep_trying and not _usable(path):
+            time.sleep(min(60 * 2 ** min(attempt - attempts, 6), 3600))
+        else:
+            return
 
 
 class GeoNames:
@@ -136,7 +159,7 @@ class GeoNames:
         self.path = path
 
     def tz_for(self, query: str) -> tuple[ZoneInfo, str] | None:
-        if not self.path.is_file():
+        if not _usable(self.path):
             raise LookupFailed("the place list isn't loaded yet, try again in a bit")
         with closing(sqlite3.connect(f"{self.path.as_uri()}?mode=ro", uri=True)) as db:
             row = self._announced(query, exact=True) or self._find(db, query) or self._announced(query)
@@ -154,9 +177,15 @@ class GeoNames:
         if not parts:
             return None
         if len(parts) > 1:  # "paris, texas"
-            return self._city_or_region(db, parts[0], parts[1:])
-        whole = parts[0]
-        row = self._country(db, whole) or self._city_or_region(db, whole, [])
+            row = self._city_or_region(db, parts[0], parts[1:])
+            if row:
+                return row
+        whole = " ".join(parts)
+        code = whole.upper()
+        row = self._country(db, whole)
+        if not row and len(code) == 2 and code != "LA":  # "pt"; but "la" is Los Angeles, not Laos
+            row = self._biggest(db, "p.country = ?", [code])
+        row = row or self._city_or_region(db, whole, [])
         if row:
             return row
         words = whole.split()  # "paris texas"
@@ -164,9 +193,7 @@ class GeoNames:
             row = self._city_or_region(db, " ".join(words[:i]), [" ".join(words[i:])])
             if row:
                 return row
-        code = whole.upper()  # "pt", "tx"
-        return self._biggest(db, "p.country = ?", [code]) or \
-            self._biggest(db, "p.country = 'US' AND p.region = ?", [code])
+        return self._biggest(db, "p.country = 'US' AND p.region = ?", [code])  # "tx"
 
     def _announced(self, query: str, exact: bool = False):
         """Look in the bot's own list. It has places too small for GeoNames,
@@ -181,7 +208,8 @@ class GeoNames:
                 return city or country, None, country, p["tz"]
         return None
 
-    SELECT = """SELECT p.name, r.name, c.name, p.tz, p.population FROM place p
+    SELECT = """SELECT p.name, r.name, c.name, p.tz, p.population,
+                p.country, p.region, p.capital FROM place p
                 LEFT JOIN region r ON r.country = p.country AND r.code = p.region
                 LEFT JOIN country c ON c.code = p.country """
 
@@ -195,7 +223,8 @@ class GeoNames:
         return self._biggest(db, "p.country = ?", [found[0]]) if found else None
 
     # One qualifier after a name: a region (or its code, like "tx") or a country.
-    WITHIN = """ AND (r.key = ? OR p.country = ? OR (p.region = ? AND p.region GLOB '[A-Z]*')
+    IN_REGION = "(p.country, p.region) IN (SELECT country, code FROM region_name WHERE key = ?)"
+    WITHIN = f""" AND ({IN_REGION} OR p.country = ? OR (p.region = ? AND p.region GLOB '[A-Z]*')
                  OR p.country = (SELECT code FROM country_name WHERE key = ?))"""
 
     def _within(self, within: list[str]) -> tuple[str, list[str]]:
@@ -203,15 +232,19 @@ class GeoNames:
 
     def _city_or_region(self, db, name: str, within: list[str]):
         city, region = self._city(db, name, within), self._region(db, name, within)
-        # "texas" is the state, not the village in Mexico; "quebec" is the city.
-        if region and (not city or region[-1] > 10 * city[-1]):
-            return region
-        return city
+        if not region or not city:
+            return region or city
+        # "texas" is the state, not the village in Mexico...
+        population, country, code, capital = city[4:]
+        if region[5] in ("US", "CA", "AU"):
+            # ...but "quebec" is the city there, and "washington" the capital.
+            return city if (country, code) == region[5:7] or capital else region
+        return region if region[4] > 10 * population else city
 
     def _region(self, db, name: str, within: list[str]):
         """A state or region: its biggest city."""
         where, args = self._within(within)
-        return db.execute(f"{self.SELECT} WHERE r.key = ?{where} ORDER BY p.population DESC LIMIT 1",
+        return db.execute(f"{self.SELECT} WHERE {self.IN_REGION}{where} ORDER BY p.population DESC LIMIT 1",
                           [name, *args]).fetchone()
 
     def _city(self, db, name: str, within: list[str]):

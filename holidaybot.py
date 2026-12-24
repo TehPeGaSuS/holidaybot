@@ -441,6 +441,9 @@ class IRC:
     IDLE_TIMEOUT = 120  # seconds of silence before we check the server is alive
     REPLY_TIMEOUT = 60  # seconds it then has to answer
     MAX_PENDING = 10  # commands handled at once; more are ignored
+    JOIN_TIMEOUT = 10  # seconds to wait for all the joins before announcing
+    REJOIN_INTERVAL = 300  # seconds between tries for channels that refused us
+    JOIN_ERRORS = ("403", "405", "437", "470", "471", "473", "474", "475", "476", "477", "489")
 
     def __init__(self, host, port, nick, channels, ssl_on=True, password=None,
                  sasl_user=None, sasl_pass=None, bind=None, alt_nick=None):
@@ -456,7 +459,13 @@ class IRC:
         self._last_send = 0.0
         self._nick_choices: list[str] = []
         self._nick_index = 0
-        self.joined = asyncio.Event()  # set once we've sent JOIN for all channels
+        self.joined = asyncio.Event()  # set once every JOIN was answered (or JOIN_TIMEOUT)
+        self.in_channels: set[str] = set()  # lowercase, as are the next three
+        self.refused: set[str] = set()  # didn't accept our last message
+        self._join_pending: set[str] = set()
+        self._kicked: set[str] = set()  # not rejoined until the next connection
+        self.channel_joined = asyncio.Event()  # set on every successful join
+        self._join_timer: asyncio.TimerHandle | None = None
         self._pong = asyncio.Event()
         self._send_lock = asyncio.Lock()
         self._handlers: set[asyncio.Task] = set()
@@ -524,6 +533,8 @@ class IRC:
     async def close(self):
         """Drop the connection and any command still being answered."""
         self.joined.clear()
+        if self._join_timer:
+            self._join_timer.cancel()
         for t in list(self._handlers):
             t.cancel()
         writer, self.reader, self.writer = self.writer, None, None
@@ -539,11 +550,29 @@ class IRC:
         self._handlers.add(task)
         task.add_done_callback(self._handlers.discard)
 
+    def _join_missing(self):
+        for ch in self.channels:
+            if ch.lower() not in self.in_channels | self._kicked:
+                self._raw(f"JOIN {ch}")
+
+    def _join_answered(self, channel: str):
+        self._join_pending.discard(channel)
+        if not self._join_pending:
+            self.joined.set()
+
     async def run(self, on_message):
+        for names in (self.in_channels, self.refused, self._kicked):
+            names.clear()
         await asyncio.wait_for(self.connect(), 60)
         registered = False
+        nick = self.nick
+        next_rejoin = 0.0
         while True:
             source, command, params = parse_line(await self._readline())
+            if registered and time.monotonic() > next_rejoin:
+                self._join_missing()
+                next_rejoin = time.monotonic() + self.REJOIN_INTERVAL
+            by_us = source.split("!")[0].lower() == nick.lower()
             if command == "PING":
                 self._raw(f"PONG :{params[-1] if params else ''}")
             elif command == "PONG":
@@ -573,9 +602,33 @@ class IRC:
                     print(f"all nicks taken on {self.host}, giving up on registering", file=sys.stderr)
             elif command == "001":  # RPL_WELCOME: registration complete, safe to join/send
                 registered = True
-                for ch in self.channels:
-                    self._raw(f"JOIN {ch}")
-                self.joined.set()
+                nick = params[0] if params else nick
+                self._join_pending = {ch.lower() for ch in self.channels}
+                self._join_missing()
+                next_rejoin = time.monotonic() + self.REJOIN_INTERVAL
+                self._join_timer = asyncio.get_running_loop().call_later(self.JOIN_TIMEOUT, self.joined.set)
+            elif command == "NICK" and by_us and params:
+                nick = params[0]
+            elif command == "JOIN" and by_us and params:
+                channel = params[0].lower()
+                self.in_channels.add(channel)
+                self._kicked.discard(channel)
+                self._join_answered(channel)
+                self.channel_joined.set()
+            elif command == "PART" and by_us and params:
+                self.in_channels.discard(params[0].lower())
+            elif command == "KICK" and len(params) >= 2 and params[1].lower() == nick.lower():
+                print(f"{self.host}: kicked from {params[0]}", file=sys.stderr)
+                self.in_channels.discard(params[0].lower())
+                self._kicked.add(params[0].lower())
+            elif command in ("404", "442") and len(params) >= 2:  # can't send there / not in there
+                self.refused.add(params[1].lower())
+                if command == "442":
+                    self.in_channels.discard(params[1].lower())
+            elif command in self.JOIN_ERRORS and len(params) >= 2 and params[1].lower() not in self.in_channels:
+                if params[1].lower() in self._join_pending:
+                    print(f"{self.host}: can't join {params[1]}: {params[-1]}", file=sys.stderr)
+                self._join_answered(params[1].lower())
             elif command == "PRIVMSG" and "!" in source and len(params) == 2:
                 sender = source.split("!")[0]
                 target, text = params
@@ -589,7 +642,7 @@ class IRC:
 
 class AnnounceState:
     """Per-channel position of the last countdown/closing message sent, kept in
-    memory and in a small JSON file (one per bot + IRC host).
+    memory and in a small JSON file (one per bot + IRC connection).
 
     A position is [year, step], which only ever grows: step is the zone's
     negated UTC offset for a countdown (-14 ... 12), that plus GREETED once
@@ -598,18 +651,19 @@ class AnnounceState:
     GREETED = 0.1  # less than the 0.25 h between the closest zones
     DONE = 99
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, legacy: Path | None = None):
         self.path = path
-        self.sent: dict[str, list] = self._read()
+        old_name = legacy is not None and not path.exists()
+        self.sent: dict[str, list] = self._read(legacy if old_name else path)
 
-    def _read(self) -> dict[str, list]:
+    def _read(self, path: Path) -> dict[str, list]:
         try:
-            data = json.loads(self.path.read_text())
+            data = json.loads(path.read_text())
             return {ch: [int(year), float(step)] for ch, (year, step) in data.items()}
         except FileNotFoundError:
             return {}
         except (OSError, ValueError, TypeError, AttributeError) as exc:
-            print(f"ignoring unreadable state file {self.path}: {exc}", file=sys.stderr)
+            print(f"ignoring unreadable state file {path}: {exc}", file=sys.stderr)
             return {}
 
     def already_sent(self, channel: str, pos: list) -> bool:
@@ -623,14 +677,25 @@ class AnnounceState:
         self.sent[channel.lower()] = pos
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            # Only touch this channel: another --config entry on the same host
+            # Only touch this channel: another --config entry on this connection
             # may have saved its own channels since we started.
-            merged = {**self._read(), channel.lower(): pos}
+            saved = self._read(self.path) if self.path.exists() else self.sent
+            merged = {**saved, channel.lower(): pos}
             tmp = self.path.with_name(self.path.name + ".tmp")
             tmp.write_text(json.dumps(merged, indent=2) + "\n")
             tmp.replace(self.path)
         except OSError as exc:  # keep announcing; only restarts lose the memory
             print(f"can't save state file {self.path}: {exc}", file=sys.stderr)
+
+
+def state_for(cmd: str, args) -> AnnounceState:
+    """The state file for this connection. The host alone isn't enough: it can
+    be a bouncer with several networks behind it."""
+    login = (args.password or "").rpartition(":")[0]  # bouncer "user/network:password"
+    who = "|".join(map(str, (args.port, args.nick, args.sasl_nick, login)))
+    name = f"{cmd}-{args.host.lower().replace('/', '_')}"
+    return AnnounceState(STATE_DIR / f"{name}-{hashlib.sha256(who.encode()).hexdigest()[:8]}.json",
+                         legacy=STATE_DIR / f"{name}.json")
 
 
 # ---------------------------------------------------------------------------
@@ -656,7 +721,7 @@ class Bot:
     secondary_color: str = IRC_GREEN  # the countdown duration / accents
     target: datetime = None
     zones: list[TZEntry] = None
-    index: int = 0
+    closing: tuple[datetime, str] | None = None  # the last "That's it" and its holiday
 
     def __post_init__(self):
         if self.target is None:
@@ -666,6 +731,9 @@ class Bot:
 
     def zone_offset_seconds(self, z: TZEntry) -> int:
         return int(z.offset * 3600)
+
+    def _arrived(self, z: TZEntry, now: datetime) -> bool:
+        return now + timedelta(seconds=self.zone_offset_seconds(z)) >= self.target
 
     def col_a(self, s: str) -> str:
         return col(s, self.colors, self.primary_color)
@@ -680,41 +748,67 @@ class Bot:
         await self.irc.joined.wait()
         while True:
             for i, z in enumerate(self.zones):
-                self.index = i
-                dur = timedelta(seconds=self.zone_offset_seconds(z))
-                now = datetime.now(timezone.utc)
+                midnight = self.target - timedelta(seconds=self.zone_offset_seconds(z))
                 greeting = f"{self.col_a(self.holiday)} in {z.label(self.colors)}"
                 greeted = [self.target.year, -z.offset + AnnounceState.GREETED]
-                if now + dur >= self.target:  # already there (e.g. bot restarted mid-way)
-                    if now + dur - self.target < self.CATCH_UP:
-                        await self.broadcast_once(greeted, greeting, late=True)
-                    continue
-                wait = (self.target - dur - now).total_seconds()
-                hdur = self.col_b(human_duration(timedelta(seconds=wait)))
+                if self._arrived(z, datetime.now(timezone.utc)):
+                    continue  # e.g. bot restarted mid-way; see _catch_up()
                 label = self.col_a("First " + self.holiday) if i == 0 else (
                     self.col_a("Final " + self.holiday) if i == len(self.zones) - 1 else self.col_a("Next " + self.holiday))
-                await self.broadcast_once([self.target.year, -z.offset],
-                                          f"{label} in {hdur} in {z.label(self.colors)}")
-                await asyncio.sleep(max(wait, 0))
+                await self._count_down(midnight, [self.target.year, -z.offset], label, z)
                 await self.broadcast_once(greeted, greeting)
             thats_it = self.col_a("That's it")
             year = self.col_b(str(self.target.year))
             aoe = self.col_b("Anywhere on Earth")
-            await self.broadcast_once([self.target.year, AnnounceState.DONE],
-                                      f"{thats_it}, {self.col_a(self.holiday)} {year} is here {aoe}")
+            await self._catch_up()
+            self.closing = (self.target, f"{thats_it}, {self.col_a(self.holiday)} {year} is here {aoe}")
+            await self._catch_up()
             self.target = self.target.replace(year=self.target.year + 1)
             self.zones = load_zones(self.target.year, self.month, self.day)
+
+    async def _catch_up(self):
+        """Send what a channel missed while we weren't in it: greetings up to
+        CATCH_UP old, and "That's it" while it's still the holiday in UTC."""
+        now = datetime.now(timezone.utc)
+        if self.closing and now < self.closing[0] + timedelta(days=1):
+            await self.broadcast_once([self.closing[0].year, AnnounceState.DONE], self.closing[1])
+        for z in self.zones:
+            late = now + timedelta(seconds=self.zone_offset_seconds(z)) - self.target
+            if timedelta(0) <= late < self.CATCH_UP:
+                await self.broadcast_once([self.target.year, -z.offset + AnnounceState.GREETED],
+                                          f"{self.col_a(self.holiday)} in {z.label(self.colors)}", late=True)
+
+    async def _count_down(self, midnight: datetime, pos: list, label: str, z: TZEntry):
+        """Announce the countdown and wait for that midnight. A channel we only
+        get into meanwhile hears the countdown then."""
+        while (left := midnight - datetime.now(timezone.utc)) > timedelta(0):
+            self.irc.channel_joined.clear()
+            await self._catch_up()
+            await self.broadcast_once(pos, f"{label} in {self.col_b(human_duration(left))} in {z.label(self.colors)}")
+            # Sending takes a while: look at the clock again, not at `left`.
+            left = midnight - datetime.now(timezone.utc)
+            try:
+                await asyncio.wait_for(self.irc.channel_joined.wait(), max(left.total_seconds(), 0))
+            except asyncio.TimeoutError:
+                pass
 
     async def broadcast_once(self, pos: list, text: str, late: bool = False):
         """Send to every channel that didn't already get this message before a
         restart or reconnect. With late=True, only to channels we were already
-        announcing in, so a first start doesn't open with old greetings."""
+        announcing in, so a first start doesn't open with old greetings.
+        Channels we aren't in, or that refuse the message, stay unmarked."""
         for ch in self.irc.channels:
+            if ch.lower() not in self.irc.in_channels:
+                continue
             if self.state.already_sent(ch, pos) or (late and not self.state.started(ch, pos[0])):
                 continue
+            self.irc.refused.discard(ch.lower())
             await self.irc.privmsg(ch, text)
             await self.irc.confirm()
-            self.state.mark_sent(ch, pos)
+            if ch.lower() in self.irc.refused:
+                print(f"{self.irc.host}: {ch} doesn't accept our messages", file=sys.stderr)
+            else:
+                self.state.mark_sent(ch, pos)
 
     async def on_message(self, sender: str, reply_to: str, text: str):
         content = normalize(text)
@@ -730,25 +824,26 @@ class Bot:
                 # last places are still in the holiday until the UTC day ends.
                 last = self.target.replace(year=self.target.year - 1)
                 remaining = 0 if now < last + timedelta(days=1) else sum(
-                    now + timedelta(seconds=self.zone_offset_seconds(z)) < self.target for z in self.zones)
+                    not self._arrived(z, now) for z in self.zones)
                 pct = (len(self.zones) - remaining) / len(self.zones) * 100
                 s = "s" if remaining != 1 else ""
                 await self.irc.privmsg(reply_to, f"{remaining} timezone{s} remaining. {pct:.2f}% are in the {self.col_a(self.holiday)} day")
             elif content.startswith(f"{p}next"):
-                z = self.zones[self.index]
                 now = datetime.now(timezone.utc)
-                dur = timedelta(seconds=self.zone_offset_seconds(z))
-                if now + dur >= self.target:
+                z = next((z for z in self.zones if not self._arrived(z, now)), None)
+                if z is None:
                     await self.irc.privmsg(reply_to, f"No more next, {self.col_a(self.holiday)} is here AoE")
                 else:
+                    dur = timedelta(seconds=self.zone_offset_seconds(z))
                     hdur = self.col_b(human_duration(self.target - dur - now))
                     await self.irc.privmsg(reply_to, f"{self.col_a('Next ' + self.holiday)} in {hdur} in {z.label(self.colors)}")
             elif content.startswith(f"{p}prev") or content.startswith(f"{p}last"):
-                prev_idx = self.index - 1 if self.index > 0 else len(self.zones) - 1
-                z = self.zones[prev_idx]
                 now = datetime.now(timezone.utc)
+                arrived = [z for z in self.zones if self._arrived(z, now)]
+                # None yet for this target: it was last year's final zone.
+                z = arrived[-1] if arrived else self.zones[-1]
+                target = self.target if arrived else self.target.replace(year=self.target.year - 1)
                 dur = timedelta(seconds=self.zone_offset_seconds(z))
-                target = self.target.replace(year=self.target.year - 1) if z.offset == -12 else self.target
                 hdur = self.col_b(human_duration(now + dur - target))
                 await self.irc.privmsg(reply_to, f"{self.col_a('Previous ' + self.holiday)} was {hdur} ago in {z.label(self.colors)}")
             elif content == f"{p}time":
@@ -834,7 +929,7 @@ async def run(args, spec: HolidaySpec):
     irc = IRC(args.host, args.port, args.nick, args.channels, ssl_on=not args.no_ssl,
               password=args.password, sasl_user=args.sasl_nick, sasl_pass=args.sasl_pass,
               bind=args.bind, alt_nick=args.alt_nick)
-    state = AnnounceState(STATE_DIR / f"{spec.cmd}-{args.host.lower().replace('/', '_')}.json")
+    state = state_for(spec.cmd, args)
     bot = Bot(irc=irc, state=state, prefix=args.prefix, abbrs=abbrs, geocoder=geocoder,
               holiday=spec.name, cmd=spec.cmd, month=spec.month, day=spec.day, colors=args.colors,
               primary_color=spec.primary_color, secondary_color=spec.secondary_color)
@@ -988,7 +1083,9 @@ async def main(spec: HolidaySpec):
     else:
         all_args = [args]
     update_tzdata()
+    if not load_zones(datetime.now(timezone.utc).year, spec.month, spec.day):
+        sys.exit("no timezone data: check the internet connection, or run: pip install -r requirements.txt")
     if any(a.geocoder == "geonames" for a in all_args):
         # In the background: building the place list mustn't delay announcements.
-        threading.Thread(target=geonames.update, daemon=True).start()
+        threading.Thread(target=geonames.update, kwargs={"keep_trying": True}, daemon=True).start()
     await asyncio.gather(*(run(a, spec) for a in all_args))
