@@ -147,3 +147,8 @@ field for itself:
 
 A plain `[{...}, {...}]` list (no shared settings, so `geocoder` or `api_key` per entry, or the
 key via `$LOCATIONIQ_API_KEY`/`.env`) still works too.
+
+## Credits
+
+Inspired by [ugjka/newyearsbot](https://github.com/ugjka/newyearsbot), the
+original New Year's Eve IRC bot written in Go.
