@@ -76,6 +76,9 @@ GeoNames data is licensed under
   greeting missed while offline is still sent if the bot is back within an hour. Channels
   the bot couldn't join are retried every 5 minutes, and get the countdown
   once it's in.
+- **One copy at a time**: a second copy with the same server, port, nick and
+  login exits straight away, so starting the bot twice does no harm. Copies
+  for different networks, or for Christmas and New Year, can run side by side.
 
 ## Install
 
@@ -131,7 +134,7 @@ that's already set in the real environment.
 | `--no-ssl` | `no_ssl` (bool) | | disable TLS |
 | `--bind` | `bind` | | local IPv4/IPv6 address to bind the outgoing connection to |
 | `--alt-nick` | `alt_nick` | | nick to try if `--nick` is taken, before `nick_`/`nick__`/`nick___` |
-| `--once` | | | quit 10 minutes after "That's it" instead of waiting for next year; also works with `--config` |
+| `--once` | | | only run during the holiday (see below); also works with `--config` |
 
 ### Multiple networks
 
@@ -159,13 +162,36 @@ field for itself:
 A plain `[{...}, {...}]` list (no shared settings, so `geocoder` or `api_key` per entry, or the
 key via `$LOCATIONIQ_API_KEY`/`.env`) still works too.
 
-### Starting it every year with systemd
+### Starting it every year
 
-The bot only has something to say from 10:00 UTC on the eve (UTC+14) to 12:00
-UTC on the day (UTC-12). The user units in `systemd/` start it at 09:00 UTC on
-24 and 31 December, and `--once` makes it quit by itself 10 minutes after
-"That's it", which then also says how long until next year's. No root or cron
-needed:
+With `--once`, the bot only runs from 09:00 UTC on the eve, an hour before the
+first timezone, until 10 minutes after "That's it" at 12:00 UTC on the day.
+"That's it" then also says how long until next year's. Started at any other
+time, the bot exits straight away. It always checks in UTC, so the server's
+timezone doesn't matter.
+
+That makes it safe to try every 10 minutes, with cron or systemd (use one, not
+both). It starts on time, and comes back after a crash or a reboot.
+
+It also keeps a log, `state/<bot>-<config or host>.log`, and deletes it at the
+end if every channel got everything. If the file is still there, something
+went wrong and it says what.
+
+#### With cron
+
+Add a line per bot to your user's crontab (`crontab -e`):
+
+```
+*/10 * * 12,1 * cd ~/holidaybot && ~/virtualenv/bin/python3 pyxmasbot.py --once --config networks.jsonc
+*/10 * * 12,1 * cd ~/holidaybot && ~/virtualenv/bin/python3 pynewyearbot.py --once --config networks.jsonc
+```
+
+To stop a bot early, comment out its line first, or it comes back within 10
+minutes. Then `pkill -f pyxmasbot.py`.
+
+#### With systemd
+
+The units in `systemd/` are for your own user, no root needed:
 
 ```
 mkdir -p ~/.config/systemd/user/
@@ -190,32 +216,7 @@ systemctl --user enable --now pyxmasbot.timer pynewyearbot.timer
 - The timers fire every 10 minutes during the holiday, so the bot comes back
   after a reboot. To stop it early, stop the timer too: `systemctl --user stop
   pyxmasbot.timer pyxmasbot.service`.
-- To start earlier, change the `09` in the `.timer` file, then run
-  `systemctl --user daemon-reload` and restart the timer.
-- Logs: `journalctl --user -u pyxmasbot`.
-
-### Or with cron
-
-Without systemd, a normal user's crontab (`crontab -e`) does the same. The bot
-doesn't need to daemonize: cron already runs it in the background.
-
-```
-# Christmas
-*/10 9-23 24 12 * cd ~/holidaybot && flock -n ~/.pyxmasbot.lock ~/virtualenv/bin/python3 -u pyxmasbot.py --once --config networks.jsonc >> ~/pyxmasbot.log 2>&1
-*/10 0-11 25 12 * cd ~/holidaybot && flock -n ~/.pyxmasbot.lock ~/virtualenv/bin/python3 -u pyxmasbot.py --once --config networks.jsonc >> ~/pyxmasbot.log 2>&1
-# New Year
-*/10 9-23 31 12 * cd ~/holidaybot && flock -n ~/.pynewyearbot.lock ~/virtualenv/bin/python3 -u pynewyearbot.py --once --config networks.jsonc >> ~/pynewyearbot.log 2>&1
-*/10 0-11 1 1 * cd ~/holidaybot && flock -n ~/.pynewyearbot.lock ~/virtualenv/bin/python3 -u pynewyearbot.py --once --config networks.jsonc >> ~/pynewyearbot.log 2>&1
-```
-
-- `flock` does nothing if the bot is already running, so trying every 10
-  minutes only brings it back after a crash or reboot.
-- **These times are for a server set to UTC.** Cron uses the server's own
-  timezone (see `date`), so convert them: the window is 09:00 UTC on the eve
-  to 11:59 UTC on the day. For UTC+1 that's `10-23` and `0-12`. Don't let it
-  run past 12:00 UTC, or the bot comes back after it has said goodbye.
-- To stop it early, comment out the lines first, then `pkill -f pyxmasbot.py`.
-- Use cron or the systemd timers, not both.
+- `journalctl --user -u pyxmasbot` has the same log, and keeps it.
 
 ## Credits
 

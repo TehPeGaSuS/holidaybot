@@ -51,6 +51,11 @@ try:
 except ImportError:
     requests = None
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+
 HERE = Path(__file__).resolve().parent
 STATE_DIR = HERE / "state"  # downloaded timezone data, what was already announced
 SOURCE_URL = "https://github.com/TehPeGaSuS/holidaybot"  # repo for both bots
@@ -65,6 +70,9 @@ IRC_GREEN = "03"
 IRC_RED = "04"
 IRC_YELLOW = "08"  # closest mIRC code to "gold"
 IRC_RESET = "\x0f"
+
+
+_FORMATTING_RE = re.compile(r"\x03\d{0,2}|[\x02\x0f]")
 
 
 def col(s: str, enabled: bool, code: str = IRC_GREEN) -> str:
@@ -619,6 +627,7 @@ class IRC:
             elif command == "JOIN" and by_us and params:
                 channel = params[0].lower()
                 self.in_channels.add(channel)
+                print(f"{self.host}: joined {params[0]}")
                 self._kicked.discard(channel)
                 self._join_answered(channel)
                 self.channel_joined.set()
@@ -705,6 +714,28 @@ def state_for(cmd: str, args) -> AnnounceState:
                          legacy=STATE_DIR / f"{name}.json")
 
 
+def lock_connections(cmd: str, all_args, quiet: bool = False) -> list:
+    """Exit if this bot is already running with any of these connections.
+    Returns the lock files, to be kept open: the system releases the locks
+    when the process ends, however it ends."""
+    locks = []
+    if fcntl is None:
+        return locks
+    for path in sorted({state_for(cmd, a).path.with_suffix(".lock") for a in all_args}):
+        try:
+            path.parent.mkdir(exist_ok=True)
+            f = open(path, "w")
+            locks.append(f)
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if not quiet:
+                print(f"already running ({path.stem}), not starting again", file=sys.stderr)
+            sys.exit(0)  # not a failure, or systemd would keep retrying
+        except OSError as exc:
+            print(f"can't check if the bot is already running: {exc}", file=sys.stderr)
+    return locks
+
+
 # ---------------------------------------------------------------------------
 # Bot logic
 # ---------------------------------------------------------------------------
@@ -752,8 +783,11 @@ class Bot:
 
     # How late a greeting missed while offline is still sent.
     CATCH_UP = timedelta(hours=1)
-    # With once: how long to stay after "That's it", and when to give up on a
-    # network we can't reach (counted from the holiday's 00:00 UTC).
+    # With once: how long before the holiday's 00:00 UTC we may start (an hour
+    # before UTC+14), when it reaches UTC-12, how long to stay after "That's
+    # it", and when to give up on a network we can't reach.
+    EARLIEST = timedelta(hours=15)
+    LAST_ZONE = timedelta(hours=12)
     LINGER = timedelta(minutes=10)
     DEADLINE = timedelta(hours=13)
 
@@ -847,6 +881,7 @@ class Bot:
                 print(f"{self.irc.host}: {ch} doesn't accept our messages", file=sys.stderr)
             else:
                 self.state.mark_sent(ch, pos)
+                print(f"{self.irc.host}: {ch}: {_FORMATTING_RE.sub('', text)}")
 
     async def on_message(self, sender: str, reply_to: str, text: str):
         content = normalize(text)
@@ -958,7 +993,62 @@ class HolidaySpec:
     secondary_color: str = IRC_GREEN
 
 
-async def run(args, spec: HolidaySpec, once: bool = False):
+def outside_holiday(spec: HolidaySpec) -> str | None:
+    """With --once: why there's nothing to do right now, if so. All in UTC, so
+    cron can just try every few minutes, whatever the server's timezone."""
+    now = datetime.now(timezone.utc)
+    target = next_target(now, spec.month, spec.day)
+    if now < target - Bot.EARLIEST:
+        return f"too soon: {spec.name} starts at {target - Bot.EARLIEST:%Y-%m-%d %H:%M} UTC"
+    if now >= target + Bot.LAST_ZONE + Bot.LINGER:
+        return f"{spec.name} {target.year} is over"
+    return None
+
+
+class LogFile:
+    """Copies what's printed to a file too, with the time (UTC). The file is
+    only created once there is something to write."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.file = None
+        self.new_line = True
+
+    def write(self, text: str) -> None:
+        try:
+            if self.file is None:
+                self.path.parent.mkdir(exist_ok=True)
+                self.file = open(self.path, "a", encoding="utf-8")
+            for line in text.splitlines(keepends=True):
+                if self.new_line:
+                    self.file.write(f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S} ")
+                self.file.write(line)
+                self.new_line = line.endswith("\n")
+            self.file.flush()
+        except OSError:
+            pass  # e.g. disk full: that mustn't stop the bot
+
+    def delete(self) -> None:
+        self.path.unlink(missing_ok=True)
+
+
+class Tee:
+    """Stands in for sys.stdout/sys.stderr, writing to a LogFile as well."""
+
+    def __init__(self, stream, log: LogFile):
+        self.stream, self.log = stream, log
+
+    def write(self, text: str) -> int:
+        self.log.write(text)
+        return self.stream.write(text)
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+
+async def run(args, spec: HolidaySpec, once: bool = False) -> bool:
+    """Run the bot on one network. With once, returns whether every channel
+    got the whole holiday, up to "That's it"."""
     abbrs = build_abbr_table()
     if args.geocoder == "geonames":
         geocoder = geonames.GeoNames()
@@ -973,12 +1063,13 @@ async def run(args, spec: HolidaySpec, once: bool = False):
               primary_color=spec.primary_color, secondary_color=spec.secondary_color, once=once)
     if not once:
         await _stay_connected(irc, bot)
-        return
+        return False
     left = bot.target + bot.DEADLINE - datetime.now(timezone.utc)
     try:
         await asyncio.wait_for(_stay_connected(irc, bot), max(left.total_seconds(), 0))
     except asyncio.TimeoutError:
         print(f"{args.host}: the holiday is over, giving up", file=sys.stderr)
+    return all(state.already_sent(ch, [bot.target.year, AnnounceState.DONE]) for ch in args.channels)
 
 
 async def _stay_connected(irc: IRC, bot: Bot):
@@ -1110,7 +1201,7 @@ def parse_args(spec: HolidaySpec):
     p.add_argument("--bind", default=None, help="local IPv4/IPv6 address to bind the outgoing connection to")
     p.add_argument("--alt-nick", default=None, help="nick to try if --nick is taken, before nick_/nick__/nick___")
     p.add_argument("--once", action="store_true",
-                    help="quit shortly after \"That's it\" instead of waiting for next year (works with --config)")
+                    help="only run during the holiday: do nothing before it, quit shortly after \"That's it\" (works with --config)")
     args = p.parse_args()
     if args.config:
         network_flags = ["--host", "--port", "--nick", "--channels", "--api-key", "--geocoder", "--geocoder-url",
@@ -1132,6 +1223,17 @@ def parse_args(spec: HolidaySpec):
 async def main(spec: HolidaySpec):
     load_dotenv()
     args = parse_args(spec)
+    log = None
+    # Cron mails whatever we print, so don't say "nothing to do" to nobody.
+    quiet = args.once and not sys.stderr.isatty()
+    if args.once:
+        if reason := outside_holiday(spec):
+            if not quiet:
+                print(reason, file=sys.stderr)
+            return
+        name = Path(args.config).stem if args.config else args.host.replace("/", "_")
+        log = LogFile(STATE_DIR / f"{spec.prog}-{name}.log")
+        sys.stdout, sys.stderr = Tee(sys.stdout, log), Tee(sys.stderr, log)
     if args.config:
         shared, networks = load_config(args.config)
         all_args = [network_args(n, shared) for n in networks]
@@ -1139,10 +1241,16 @@ async def main(spec: HolidaySpec):
         all_args = [args]
     if requests is None and any(a.geocoder == "locationiq" for a in all_args):
         sys.exit(f"Missing Python package: requests. {VENV_HINT}")
+    locks = lock_connections(spec.cmd, all_args, quiet)  # noqa: F841 - held until we exit
     update_tzdata()
     if not load_zones(datetime.now(timezone.utc).year, spec.month, spec.day):
         sys.exit(f"no timezone data: check the internet connection. {VENV_HINT}")
     if any(a.geocoder == "geonames" for a in all_args):
         # In the background: building the place list mustn't delay announcements.
         threading.Thread(target=geonames.update, kwargs={"keep_trying": True}, daemon=True).start()
-    await asyncio.gather(*(run(a, spec, args.once) for a in all_args))
+    results = await asyncio.gather(*(run(a, spec, args.once) for a in all_args))
+    if log:
+        if all(results):
+            log.delete()
+        else:
+            print("not every channel got everything; keeping this log")
