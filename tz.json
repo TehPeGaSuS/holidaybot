@@ -113,7 +113,6 @@
   {"country": "Djibouti", "tz": "Africa/Djibouti"},
   {"country": "Dominica", "tz": "America/Dominica"},
   {"country": "Dominican Republic", "tz": "America/Santo_Domingo"},
-  {"country": "East Timor", "city": "Dili", "tz": "Asia/Dili"},
   {"country": "Ecuador", "city": "Guayaquil", "tz": "America/Guayaquil"},
   {"country": "Ecuador", "city": "Puerto Ayora", "tz": "Pacific/Galapagos"},
   {"country": "Egypt", "tz": "Africa/Cairo"},
