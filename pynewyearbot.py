@@ -6,7 +6,7 @@ import holidaybot
 
 SPEC = holidaybot.HolidaySpec(
     name="Happy New Year", cmd="newyear", month=1, day=1, prog="pynewyearbot",
-    primary_color=holidaybot.IRC_YELLOW, secondary_color=holidaybot.IRC_BLUE,
+    name_colors=(holidaybot.IRC_YELLOW, holidaybot.IRC_LIGHT_BLUE),
 )
 
 if __name__ == "__main__":

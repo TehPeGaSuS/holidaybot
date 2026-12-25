@@ -63,8 +63,8 @@ GeoNames data is licensed under
 - **IRC**: a small hand-rolled `asyncio` client — connect over TLS, register,
   join channels, answer commands, SASL PLAIN, and reconnect after a disconnect
   or when the server stops answering. Messages too long for one IRC line are
-  split between countries. IRC bold/color formatting (`--colors`,
-  `--no-colors` to disable) is on by default.
+  split between countries. IRC bold/color formatting, with only the holiday's
+  name and year in color, is on by default (`--no-colors` to disable).
 - **Scheduling**: an async loop walks the sorted timezone list, sleeping
   until each one's local midnight on the target date, broadcasting the
   holiday message, then rolling over to next year once all zones are done.

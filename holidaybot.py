@@ -62,22 +62,21 @@ SOURCE_URL = "https://github.com/TehPeGaSuS/holidaybot"  # repo for both bots
 VENV_HINT = 'Start the bot with ~/virtualenv/bin/python3 (see "Install" in the README).'
 ORIGINAL_URL = "https://github.com/TehPeGaSuS/xmasbot"  # the Go bot this ports
 
-# mIRC color codes (https://modern.ircdocs.horse/formatting.html), matching
-# what xmasbot (green, 03) and newyearsbot (blue, 02) use.
+# mIRC color codes (https://modern.ircdocs.horse/formatting.html)
 IRC_BOLD = "\x02"
-IRC_BLUE = "02"
 IRC_GREEN = "03"
 IRC_RED = "04"
 IRC_YELLOW = "08"  # closest mIRC code to "gold"
+IRC_LIGHT_BLUE = "12"
 IRC_RESET = "\x0f"
 
 
 _FORMATTING_RE = re.compile(r"\x03\d{0,2}|[\x02\x0f]")
 
 
-def col(s: str, enabled: bool, code: str = IRC_GREEN) -> str:
-    """Bold + color, like the original bots' `bot.col()` (mIRC formatting)."""
-    return f"{IRC_BOLD}\x03{code}{s}{IRC_RESET}" if enabled else s
+def bold(s: str, enabled: bool, color: str = "") -> str:
+    """Bold, and in that mIRC color if given."""
+    return f"{IRC_BOLD}{color and chr(3) + color}{s}{IRC_RESET}" if enabled else s
 
 
 # ---------------------------------------------------------------------------
@@ -165,7 +164,7 @@ class TZEntry:
         parts = []
         for c in self.countries:
             cities = c.get("cities") or []
-            name = f"{IRC_BOLD}{c['name']}{IRC_RESET}" if colors else c["name"]
+            name = bold(c["name"], colors)
             parts.append(f"{name} ({', '.join(cities)})" if cities else name)
         return ", ".join(parts)
 
@@ -755,8 +754,7 @@ class Bot:
     day: int
     state: AnnounceState
     colors: bool = False
-    primary_color: str = IRC_GREEN  # the holiday label / greeting
-    secondary_color: str = IRC_GREEN  # the countdown duration / accents
+    name_colors: tuple[str, str] = (IRC_RED, IRC_GREEN)  # first word of the holiday's name, the rest
     target: datetime = None
     zones: list[TZEntry] = None
     closing: tuple[datetime, str] | None = None  # the last "That's it" and its holiday
@@ -775,11 +773,17 @@ class Bot:
     def _arrived(self, z: TZEntry, now: datetime) -> bool:
         return now + timedelta(seconds=self.zone_offset_seconds(z)) >= self.target
 
-    def col_a(self, s: str) -> str:
-        return col(s, self.colors, self.primary_color)
+    def bold(self, s: str) -> str:
+        return bold(s, self.colors)
 
-    def col_b(self, s: str) -> str:
-        return col(s, self.colors, self.secondary_color)
+    def two_colors(self, first: str, second: str, sep: str = "") -> str:
+        a, b = self.name_colors
+        return bold(first, self.colors, a) + sep + bold(second, self.colors, b)
+
+    @property
+    def name(self) -> str:
+        """The holiday's name: with the year, the only thing in color."""
+        return self.two_colors(*self.holiday.split(" ", 1), sep=" ")
 
     # How late a greeting missed while offline is still sent.
     CATCH_UP = timedelta(hours=1)
@@ -796,19 +800,20 @@ class Bot:
         while True:
             for i, z in enumerate(self.zones):
                 midnight = self.target - timedelta(seconds=self.zone_offset_seconds(z))
-                greeting = f"{self.col_a(self.holiday)} in {z.label(self.colors)}"
+                greeting = f"{self.name} in {z.label(self.colors)}"
                 greeted = [self.target.year, -z.offset + AnnounceState.GREETED]
                 if self._arrived(z, datetime.now(timezone.utc)):
                     continue  # e.g. bot restarted mid-way; see _catch_up()
-                label = self.col_a("First " + self.holiday) if i == 0 else (
-                    self.col_a("Final " + self.holiday) if i == len(self.zones) - 1 else self.col_a("Next " + self.holiday))
+                which = "First" if i == 0 else "Final" if i == len(self.zones) - 1 else "Next"
+                label = f"{self.bold(which)} {self.name}"
                 await self._count_down(midnight, [self.target.year, -z.offset], label, z)
                 await self.broadcast_once(greeted, greeting)
-            thats_it = self.col_a("That's it")
-            year = self.col_b(str(self.target.year))
-            aoe = self.col_b("Anywhere on Earth")
+            thats_it = self.bold("That's it")
+            century, year = divmod(self.target.year, 100)
+            year = self.two_colors(str(century), f"{year:02}")
+            aoe = self.bold("Anywhere on Earth")
             await self._catch_up()
-            self.closing = (self.target, f"{thats_it}, {self.col_a(self.holiday)} {year} is here {aoe}{self._see_you()}")
+            self.closing = (self.target, f"{thats_it}, {self.name} {year} is here {aoe}{self._see_you()}")
             await self._catch_up()
             if self.once:
                 await self._linger()
@@ -823,7 +828,7 @@ class Bot:
         target = self.target.replace(year=self.target.year + 1)
         first = load_zones(target.year, self.month, self.day)[0]
         left = target - timedelta(seconds=self.zone_offset_seconds(first)) - datetime.now(timezone.utc)
-        return f". {self.col_a('Next ' + self.holiday)} in {self.col_b(human_duration(left))} in {first.label(self.colors)}"
+        return f". {self.bold('Next')} {self.name} in {self.bold(human_duration(left))} in {first.label(self.colors)}"
 
     async def _linger(self):
         """Keep answering commands for a while; a channel we only get into
@@ -848,7 +853,7 @@ class Bot:
             late = now + timedelta(seconds=self.zone_offset_seconds(z)) - self.target
             if timedelta(0) <= late < self.CATCH_UP:
                 await self.broadcast_once([self.target.year, -z.offset + AnnounceState.GREETED],
-                                          f"{self.col_a(self.holiday)} in {z.label(self.colors)}", late=True)
+                                          f"{self.name} in {z.label(self.colors)}", late=True)
 
     async def _count_down(self, midnight: datetime, pos: list, label: str, z: TZEntry):
         """Announce the countdown and wait for that midnight. A channel we only
@@ -856,7 +861,7 @@ class Bot:
         while (left := midnight - datetime.now(timezone.utc)) > timedelta(0):
             self.irc.channel_joined.clear()
             await self._catch_up()
-            await self.broadcast_once(pos, f"{label} in {self.col_b(human_duration(left))} in {z.label(self.colors)}")
+            await self.broadcast_once(pos, f"{label} in {self.bold(human_duration(left))} in {z.label(self.colors)}")
             # Sending takes a while: look at the clock again, not at `left`.
             left = midnight - datetime.now(timezone.utc)
             try:
@@ -900,16 +905,16 @@ class Bot:
                     not self._arrived(z, now) for z in self.zones)
                 pct = (len(self.zones) - remaining) / len(self.zones) * 100
                 s = "s" if remaining != 1 else ""
-                await self.irc.privmsg(reply_to, f"{remaining} timezone{s} remaining. {pct:.2f}% are in the {self.col_a(self.holiday)} day")
+                await self.irc.privmsg(reply_to, f"{remaining} timezone{s} remaining. {pct:.2f}% are in the {self.name} day")
             elif content.startswith(f"{p}next"):
                 now = datetime.now(timezone.utc)
                 z = next((z for z in self.zones if not self._arrived(z, now)), None)
                 if z is None:
-                    await self.irc.privmsg(reply_to, f"No more next, {self.col_a(self.holiday)} is here AoE")
+                    await self.irc.privmsg(reply_to, f"No more next, {self.name} is here AoE")
                 else:
                     dur = timedelta(seconds=self.zone_offset_seconds(z))
-                    hdur = self.col_b(human_duration(self.target - dur - now))
-                    await self.irc.privmsg(reply_to, f"{self.col_a('Next ' + self.holiday)} in {hdur} in {z.label(self.colors)}")
+                    hdur = self.bold(human_duration(self.target - dur - now))
+                    await self.irc.privmsg(reply_to, f"{self.bold('Next')} {self.name} in {hdur} in {z.label(self.colors)}")
             elif content.startswith(f"{p}prev") or content.startswith(f"{p}last"):
                 now = datetime.now(timezone.utc)
                 arrived = [z for z in self.zones if self._arrived(z, now)]
@@ -917,8 +922,8 @@ class Bot:
                 z = arrived[-1] if arrived else self.zones[-1]
                 target = self.target if arrived else self.target.replace(year=self.target.year - 1)
                 dur = timedelta(seconds=self.zone_offset_seconds(z))
-                hdur = self.col_b(human_duration(now + dur - target))
-                await self.irc.privmsg(reply_to, f"{self.col_a('Previous ' + self.holiday)} was {hdur} ago in {z.label(self.colors)}")
+                hdur = self.bold(human_duration(now + dur - target))
+                await self.irc.privmsg(reply_to, f"{self.bold('Previous')} {self.name} was {hdur} ago in {z.label(self.colors)}")
             elif content == f"{p}time":
                 await self.irc.privmsg(reply_to, "Time is " + datetime.now(timezone.utc).strftime("%a %b %d %H:%M:%S +0000 UTC %Y"))
             elif content.startswith(f"{p}time "):
@@ -973,8 +978,8 @@ class Bot:
         return datetime(year, self.month, self.day, tzinfo=tz).astimezone(timezone.utc) - now
 
     def _holiday_msg(self, place: str, eta: timedelta) -> str:
-        holiday = self.col_a(self.holiday)
-        hdur = self.col_b(human_duration(eta))
+        holiday = self.name
+        hdur = self.bold(human_duration(eta))
         if eta.total_seconds() > 0:
             return f"{holiday} in {place} will happen in {hdur}"
         return f"{holiday} in {place} happened {hdur} ago"
@@ -989,8 +994,7 @@ class HolidaySpec:
     month: int
     day: int
     prog: str  # argv[0] name, for --help
-    primary_color: str = IRC_GREEN
-    secondary_color: str = IRC_GREEN
+    name_colors: tuple[str, str] = (IRC_RED, IRC_GREEN)  # first word of the name, the rest
 
 
 def outside_holiday(spec: HolidaySpec) -> str | None:
@@ -1060,7 +1064,7 @@ async def run(args, spec: HolidaySpec, once: bool = False) -> bool:
     state = state_for(spec.cmd, args)
     bot = Bot(irc=irc, state=state, prefix=args.prefix, abbrs=abbrs, geocoder=geocoder,
               holiday=spec.name, cmd=spec.cmd, month=spec.month, day=spec.day, colors=args.colors,
-              primary_color=spec.primary_color, secondary_color=spec.secondary_color, once=once)
+              name_colors=spec.name_colors, once=once)
     if not once:
         await _stay_connected(irc, bot)
         return False

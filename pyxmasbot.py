@@ -6,7 +6,7 @@ import holidaybot
 
 SPEC = holidaybot.HolidaySpec(
     name="Merry Christmas", cmd="xmas", month=12, day=25, prog="pyxmasbot",
-    primary_color=holidaybot.IRC_RED, secondary_color=holidaybot.IRC_GREEN,
+    name_colors=(holidaybot.IRC_RED, holidaybot.IRC_GREEN),
 )
 
 if __name__ == "__main__":
