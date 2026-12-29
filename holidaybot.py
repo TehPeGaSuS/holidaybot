@@ -261,14 +261,18 @@ class TZParseError(ValueError):
     pass
 
 
+class NotAnOffset(TZParseError):
+    """The query might be a place name. Try the geocoder."""
+
+
 def parse_utc_offset(text: str) -> int:
     """Parse 'UTC+5', 'GMT-3:30', '+05:00' -> offset in seconds."""
     m = _UTC_RE.match(text.strip())
     if not m:
-        raise TZParseError(f"couldn't parse timezone: {text!r}")
+        raise NotAnOffset(f"couldn't parse timezone: {text!r}")
     sign, hours, minutes = m.groups()
     hours, minutes = int(hours), int(minutes or 0)
-    if hours > 14 or (hours == 14 and minutes > 0):
+    if minutes >= 60 or hours > 14 or (hours == 14 and minutes > 0):
         raise TZParseError("timezone offset out of range")
     total = hours * 3600 + minutes * 60
     return -total if sign == "-" else total
@@ -930,7 +934,7 @@ class Bot:
                 await self.cmd_time(reply_to, content[len(p) + 5:])
             elif content.startswith(f"{p}{self.cmd} "):
                 await self.cmd_holiday(reply_to, content[len(p) + len(self.cmd) + 1:])
-        except LookupFailed as exc:
+        except (LookupFailed, TZParseError) as exc:
             await self.irc.privmsg(reply_to, str(exc))
         except (ConnectionError, OSError):
             pass  # the read loop notices too and reconnects
@@ -945,7 +949,7 @@ class Bot:
             now = datetime.now(tz)
             await self.irc.privmsg(reply_to, f"Time in {arg.upper()} is {now.strftime('%a %b %d %H:%M:%S %z')}")
             return
-        except TZParseError:
+        except NotAnOffset:
             pass
         result = await asyncio.to_thread(self.geocoder.tz_for, arg)
         if not result:
@@ -959,7 +963,7 @@ class Bot:
         try:
             tz = timezone(timedelta(seconds=resolve_offset(arg, self.abbrs)))
             place = arg.upper()
-        except TZParseError:
+        except NotAnOffset:
             result = await asyncio.to_thread(self.geocoder.tz_for, arg)
             if not result:
                 await self.irc.privmsg(reply_to, "couldn't find that place")
